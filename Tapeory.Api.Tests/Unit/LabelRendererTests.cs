@@ -270,4 +270,49 @@ public sealed class LabelRendererTests
         var expectedBaselineMm = 4f + ((1900f - 500f) / 2048f / 2f + 0.6f) * sizeMm;
         Assert.InRange((lowestInk + 1) / PxPerMmAt300Dpi, expectedBaselineMm - 0.15f, expectedBaselineMm + 0.15f);
     }
+
+    [Theory]
+    [InlineData("top", 0f)]
+    [InlineData("middle", 0.5f)]
+    [InlineData("bottom", 1f)]
+    public void RenderPng_PlacesTheLinesVerticallyInTheBox_AsTheEditorDoes(string verticalAlign, float share)
+    {
+        // A 20 mm high box with one line of 36pt text (line height 1.2 x 12.7 mm = 15.24 mm):
+        // "middle" moves the line down by half the free space, "bottom" by all of it.
+        var text = new RenderableText(5, 2, 0, false, false, "HHH", 40, 20, 36, "Roboto", "normal", "left", "#000000",
+            VerticalAlign: verticalAlign);
+        var bytes = Renderer.RenderPng(DocumentWith(50m, 25m, text), NoFieldValues, NoImages);
+        using var bitmap = DecodePng(bytes);
+
+        var lowestInk = -1;
+        for (var y = 0; y < bitmap.Height; y++)
+        {
+            for (var x = 0; x < bitmap.Width; x++)
+            {
+                if (bitmap.GetPixel(x, y).Red < 128)
+                {
+                    lowestInk = y;
+                    break;
+                }
+            }
+        }
+
+        var sizeMm = 36f * 25.4f / 72f;
+        var free = 20f - sizeMm * 1.2f;
+        var expectedBaselineMm = 2f + share * free + ((1900f - 500f) / 2048f / 2f + 0.6f) * sizeMm;
+        Assert.InRange((lowestInk + 1) / PxPerMmAt300Dpi, expectedBaselineMm - 0.15f, expectedBaselineMm + 0.15f);
+    }
+
+    [Fact]
+    public void Parser_ReadsVerticalAlign_AndDefaultsToTop()
+    {
+        var document = LabelDocumentParser.Parse("""
+            {"formatVersion":1,"widthMm":50,"heightMm":12,"objects":[
+              {"type":"text","x":0,"y":0,"text":"a","width":10,"height":5,"fontSize":10,"verticalAlign":"middle"},
+              {"type":"dynamicField","x":0,"y":0,"fieldName":"f","width":10,"height":5,"fontSize":10}]}
+            """);
+
+        Assert.Equal("middle", Assert.IsType<RenderableText>(document.Objects[0]).VerticalAlign);
+        Assert.Equal("top", Assert.IsType<RenderableDynamicField>(document.Objects[1]).VerticalAlign);
+    }
 }

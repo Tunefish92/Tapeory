@@ -241,6 +241,7 @@ public static class LbxObjectConverter
         var fontSize = LbxUnits.ParsePoints((string?)fontExt?.Attribute("size")) ?? 12;
         var fill = (string?)fontExt?.Attribute("textColor") ?? "#000000";
         var align = MapAlign((string?)textAlign?.Attribute("horizontalAlignment"));
+        var verticalAlign = MapVerticalAlign((string?)textAlign?.Attribute("verticalAlignment"));
 
         var stringItemCount = element.Elements().Count(e => e.Name.LocalName == "stringItem");
 
@@ -267,13 +268,13 @@ public static class LbxObjectConverter
             imported.Add(new ImportedDynamicFieldObject(
                 id, mergeFieldName, objectName, text, true,
                 x, y, width, height, rotation, false, false,
-                fontSize, fontFamily, fontWeight, align, fill));
+                fontSize, fontFamily, fontWeight, align, fill, verticalAlign));
         }
         else
         {
             imported.Add(new ImportedTextObject(
                 id, text, x, y, width, height, rotation, false, false,
-                fontSize, fontFamily, fontWeight, align, fill));
+                fontSize, fontFamily, fontWeight, align, fill, verticalAlign));
         }
     }
 
@@ -513,5 +514,12 @@ public static class LbxObjectConverter
         "CENTER" => "center",
         "RIGHT" => "right",
         _ => "left"
+    };
+
+    private static string MapVerticalAlign(string? value) => value?.ToUpperInvariant() switch
+    {
+        "CENTER" => "middle",
+        "BOTTOM" => "bottom",
+        _ => "top"
     };
 }

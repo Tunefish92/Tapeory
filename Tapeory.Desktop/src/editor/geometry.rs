@@ -26,6 +26,22 @@ pub fn to_local(object: &LabelObject, label: Point) -> Point {
     pt(dx * cos + dy * sin, -dx * sin + dy * cos)
 }
 
+/// Moves the object so the middle of its outline (rotated, as drawn) is in the middle of the
+/// label: across when `horizontal`, otherwise up and down.
+pub fn center_on_label(object: &mut LabelObject, label_width: f64, label_height: f64, horizontal: bool) {
+    let (left, top, right, bottom) = object.local_box();
+    let corners = [pt(left, top), pt(right, top), pt(right, bottom), pt(left, bottom)].map(|corner| to_label(object, corner));
+    let round = |value: f64| (value * 100.0).round() / 100.0;
+
+    if horizontal {
+        let (min, max) = corners.iter().fold((f64::MAX, f64::MIN), |(lo, hi), p| (lo.min(p.x), hi.max(p.x)));
+        object.x = round(object.x + label_width / 2.0 - (min + max) / 2.0);
+    } else {
+        let (min, max) = corners.iter().fold((f64::MAX, f64::MIN), |(lo, hi), p| (lo.min(p.y), hi.max(p.y)));
+        object.y = round(object.y + label_height / 2.0 - (min + max) / 2.0);
+    }
+}
+
 /// Whether a point on the label is on the object (within `slop` mm of a line).
 pub fn hit(object: &LabelObject, label: Point, slop: f64) -> bool {
     let local = to_local(object, label);
@@ -167,6 +183,27 @@ mod tests {
         // 90° clockwise: the local x axis points down the label.
         assert!(close(to_label(&object, pt(4.0, 0.0)), pt(10.0, 9.0)));
         assert!(close(to_local(&object, to_label(&object, pt(3.0, 2.0))), pt(3.0, 2.0)));
+    }
+
+    #[test]
+    fn centres_boxes_rotated_boxes_and_lines_on_the_label() {
+        let mut rect = LabelObject::new_rect();
+        (rect.x, rect.y, rect.width, rect.height, rect.rotation) = (1.0, 1.0, Some(20.0), Some(4.0), 0.0);
+        center_on_label(&mut rect, 62.0, 12.0, true);
+        center_on_label(&mut rect, 62.0, 12.0, false);
+        assert_eq!((rect.x, rect.y), (21.0, 4.0));
+
+        // Turned 90° clockwise around its origin, a 20 × 4 box covers x − 4 … x and y … y + 20.
+        rect.rotation = 90.0;
+        center_on_label(&mut rect, 62.0, 29.0, true);
+        center_on_label(&mut rect, 62.0, 29.0, false);
+        assert_eq!((rect.x, rect.y), (33.0, 4.5));
+
+        let mut line = LabelObject::new_line();
+        (line.x, line.y, line.rotation, line.points) = (0.0, 0.0, 0.0, Some([2.0, 1.0, 12.0, 1.0]));
+        center_on_label(&mut line, 30.0, 9.0, true);
+        center_on_label(&mut line, 30.0, 9.0, false);
+        assert_eq!((line.x, line.y), (8.0, 3.5));
     }
 
     #[test]

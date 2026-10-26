@@ -6,6 +6,9 @@ export type Unit = "mm" | "inch";
 
 export type TextAlign = "left" | "center" | "right";
 
+/** Where the lines sit in a text box's height; absent in documents from before it existed (= "top"). */
+export type VerticalAlign = "top" | "middle" | "bottom";
+
 export type FontWeight = "normal" | "bold";
 
 interface BaseObject {
@@ -26,6 +29,7 @@ export interface TextObject extends BaseObject {
   fontFamily: string;
   fontWeight: FontWeight;
   align: TextAlign;
+  verticalAlign?: VerticalAlign;
   fill: string;
   /** Fixed-size behaviour; absent in documents saved before it existed (= "none"). */
   fit?: TextFit;
@@ -43,6 +47,7 @@ export interface DynamicFieldObject extends BaseObject {
   fontFamily: string;
   fontWeight: FontWeight;
   align: TextAlign;
+  verticalAlign?: VerticalAlign;
   fill: string;
   fit?: TextFit;
 }
@@ -138,6 +143,7 @@ export interface LabelObjectPatch {
   fontFamily?: string;
   fontWeight?: FontWeight;
   align?: TextAlign;
+  verticalAlign?: VerticalAlign;
   fill?: string;
   fit?: TextFit;
   fieldName?: string;

@@ -24,7 +24,8 @@ public sealed record ImportedTextObject(
     string FontFamily,
     string FontWeight,
     string Align,
-    string Fill)
+    string Fill,
+    string VerticalAlign = "top")
 {
     public string Type => "text";
 }
@@ -46,7 +47,8 @@ public sealed record ImportedDynamicFieldObject(
     string FontFamily,
     string FontWeight,
     string Align,
-    string Fill)
+    string Fill,
+    string VerticalAlign = "top")
 {
     public string Type => "dynamicField";
 }

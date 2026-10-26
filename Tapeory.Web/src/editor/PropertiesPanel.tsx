@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useUnits } from "../settings/AppSettingsContext";
 import { NumberInput } from "../components/NumberInput";
-import type { ReorderDirection } from "./document";
+import { centerOnLabel, type ReorderDirection } from "./document";
 import { FontFamilySelect } from "./FontFamilySelect";
 import { useBarcodeEncoding } from "./BarcodeShape";
 import type {
@@ -13,6 +13,7 @@ import type {
   LabelObjectPatch,
   TextFit,
   TextObject,
+  VerticalAlign,
 } from "./types";
 
 interface PropertiesPanelProps {
@@ -23,6 +24,8 @@ interface PropertiesPanelProps {
   onReorder: (direction: ReorderDirection) => void;
   /** The template's field names, offered when binding a barcode to a field. */
   fieldNames?: string[];
+  /** The label's size in mm, for centring the object on it. */
+  labelSize?: { widthMm: number; heightMm: number };
 }
 
 function NumberField({
@@ -102,6 +105,58 @@ function FitControls({ id, fit, onChange }: { id: string; fit: TextFit; onChange
   );
 }
 
+/** Moves the object to the middle of the label, across or up and down. */
+function CenterButtons({
+  object,
+  labelSize,
+  onChange,
+}: {
+  object: LabelObject;
+  labelSize?: { widthMm: number; heightMm: number };
+  onChange: (changes: LabelObjectPatch) => void;
+}) {
+  const { t } = useTranslation();
+  if (!labelSize) return null;
+
+  const center = (axis: "horizontal" | "vertical") =>
+    onChange(centerOnLabel(object, labelSize.widthMm, labelSize.heightMm, axis));
+
+  return (
+    <div className="properties-field--full properties-center">
+      <span className="properties-center__label">{t("editor.properties.centerOnLabel")}</span>
+      <div className="properties-center__buttons">
+        <button type="button" className="btn btn-sm" onClick={() => center("horizontal")}>
+          <CenterIcon axis="horizontal" />
+          {t("editor.properties.centerHorizontally")}
+        </button>
+        <button type="button" className="btn btn-sm" onClick={() => center("vertical")}>
+          <CenterIcon axis="vertical" />
+          {t("editor.properties.centerVertically")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function CenterIcon({ axis }: { axis: "horizontal" | "vertical" }) {
+  // A box between two guides, centred across (|▭|) or up and down.
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5">
+      {axis === "horizontal" ? (
+        <>
+          <path d="M8 1v14" strokeDasharray="2 2" />
+          <rect x="4" y="5" width="8" height="6" rx="1" />
+        </>
+      ) : (
+        <>
+          <path d="M1 8h14" strokeDasharray="2 2" />
+          <rect x="5" y="4" width="6" height="8" rx="1" />
+        </>
+      )}
+    </svg>
+  );
+}
+
 function Section({ title, className, children }: { title: string; className?: string; children: ReactNode }) {
   return (
     <section className={`properties-section${className ? ` ${className}` : ""}`}>
@@ -115,9 +170,11 @@ function Section({ title, className, children }: { title: string; className?: st
 function TextObjectSections({
   object,
   onChange,
+  labelSize,
 }: {
   object: TextObject | DynamicFieldObject;
   onChange: (changes: LabelObjectPatch) => void;
+  labelSize?: { widthMm: number; heightMm: number };
 }) {
   const { t } = useTranslation();
   const fit = object.fit ?? "none";
@@ -182,6 +239,17 @@ function TextObjectSections({
           </select>
         </label>
         <label className="properties-field">
+          {t("editor.properties.verticalAlign")}
+          <select
+            value={object.verticalAlign ?? "top"}
+            onChange={(e) => onChange({ verticalAlign: e.target.value as VerticalAlign })}
+          >
+            <option value="top">{t("editor.properties.verticalTop")}</option>
+            <option value="middle">{t("editor.properties.verticalMiddle")}</option>
+            <option value="bottom">{t("editor.properties.verticalBottom")}</option>
+          </select>
+        </label>
+        <label className="properties-field">
           {t("editor.properties.color")}
           <input type="color" value={object.fill} onChange={(e) => onChange({ fill: e.target.value })} />
         </label>
@@ -210,6 +278,7 @@ function TextObjectSections({
           step={1}
           onChange={(rotation) => onChange({ rotation })}
         />
+        <CenterButtons object={object} labelSize={labelSize} onChange={onChange} />
       </Section>
 
       <Section title={t("editor.properties.sectionFit")}>
@@ -253,10 +322,12 @@ function BarcodeSections({
   object,
   onChange,
   fieldNames,
+  labelSize,
 }: {
   object: BarcodeObject;
   onChange: (changes: LabelObjectPatch) => void;
   fieldNames: string[];
+  labelSize?: { widthMm: number; heightMm: number };
 }) {
   const { t } = useTranslation();
   const encoding = useBarcodeEncoding(object.symbology, object.data);
@@ -346,6 +417,7 @@ function BarcodeSections({
           step={1}
           onChange={(rotation) => onChange({ rotation })}
         />
+        <CenterButtons object={object} labelSize={labelSize} onChange={onChange} />
       </Section>
 
       <Section title={t("editor.properties.sectionOptions")}>
@@ -371,6 +443,7 @@ export function PropertiesPanel({
   onDuplicate,
   onReorder,
   fieldNames = [],
+  labelSize,
 }: PropertiesPanelProps) {
   const { t } = useTranslation();
 
@@ -419,9 +492,9 @@ export function PropertiesPanel({
       </div>
 
       {object.type === "text" || object.type === "dynamicField" ? (
-        <TextObjectSections object={object} onChange={onChange} />
+        <TextObjectSections object={object} onChange={onChange} labelSize={labelSize} />
       ) : object.type === "barcode" ? (
-        <BarcodeSections object={object} onChange={onChange} fieldNames={fieldNames} />
+        <BarcodeSections object={object} onChange={onChange} fieldNames={fieldNames} labelSize={labelSize} />
       ) : (
         <>
         <div className="properties-field-group">
@@ -433,6 +506,7 @@ export function PropertiesPanel({
             step={1}
             onChange={(rotation) => onChange({ rotation })}
           />
+          <CenterButtons object={object} labelSize={labelSize} onChange={onChange} />
         </div>
 
         {object.type === "ellipse" && (

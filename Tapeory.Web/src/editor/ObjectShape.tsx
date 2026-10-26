@@ -149,6 +149,7 @@ function TextShape({
       fontFamily={object.fontFamily}
       fontStyle={bold ? "bold" : "normal"}
       align={object.align}
+      verticalAlign={object.verticalAlign ?? "top"}
       fill={object.fill}
       onTransformEnd={(e) => handleTextTransformEnd(e, onChange)}
     />

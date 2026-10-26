@@ -63,6 +63,8 @@ public static class LabelDocumentParser
         var fontFamily = GetString(element, "fontFamily") ?? "Arial";
         var fontWeight = GetString(element, "fontWeight") ?? "normal";
         var align = GetString(element, "align") ?? "left";
+        // "top", "middle" or "bottom" within the box; absent in documents from before it existed.
+        var verticalAlign = GetString(element, "verticalAlign") ?? "top";
         var fill = GetString(element, "fill") ?? "#000000";
         var stroke = GetString(element, "stroke") ?? "#000000";
         var strokeWidth = GetDecimal(element, "strokeWidth");
@@ -73,12 +75,12 @@ public static class LabelDocumentParser
             "text" => new RenderableText(
                 x, y, rotation, locked, hidden,
                 GetString(element, "text") ?? string.Empty,
-                width, height, fontSize, fontFamily, fontWeight, align, fill, fit),
+                width, height, fontSize, fontFamily, fontWeight, align, fill, fit, verticalAlign),
 
             "dynamicField" => new RenderableDynamicField(
                 x, y, rotation, locked, hidden,
                 GetString(element, "fieldName") ?? string.Empty,
-                width, height, fontSize, fontFamily, fontWeight, align, fill, fit),
+                width, height, fontSize, fontFamily, fontWeight, align, fill, fit, verticalAlign),
 
             "rect" => new RenderableRect(
                 x, y, rotation, locked, hidden,

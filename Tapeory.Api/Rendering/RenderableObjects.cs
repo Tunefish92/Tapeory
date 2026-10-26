@@ -8,13 +8,13 @@ public abstract record RenderableObject(decimal X, decimal Y, decimal Rotation, 
 public sealed record RenderableText(
     decimal X, decimal Y, decimal Rotation, bool Locked, bool Hidden,
     string Text, decimal Width, decimal Height, decimal FontSize, string FontFamily,
-    string FontWeight, string Align, string Fill, TextFitMode Fit = TextFitMode.None)
+    string FontWeight, string Align, string Fill, TextFitMode Fit = TextFitMode.None, string VerticalAlign = "top")
     : RenderableObject(X, Y, Rotation, Locked, Hidden);
 
 public sealed record RenderableDynamicField(
     decimal X, decimal Y, decimal Rotation, bool Locked, bool Hidden,
     string FieldName, decimal Width, decimal Height, decimal FontSize, string FontFamily,
-    string FontWeight, string Align, string Fill, TextFitMode Fit = TextFitMode.None)
+    string FontWeight, string Align, string Fill, TextFitMode Fit = TextFitMode.None, string VerticalAlign = "top")
     : RenderableObject(X, Y, Rotation, Locked, Hidden);
 
 public sealed record RenderableRect(

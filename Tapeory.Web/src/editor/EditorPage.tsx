@@ -549,6 +549,7 @@ export function EditorPage() {
             onDuplicate={handleDuplicateSelected}
             onReorder={handleReorder}
             fieldNames={extractFields(history.value).map((field) => field.name)}
+            labelSize={{ widthMm: history.value.widthMm, heightMm: history.value.heightMm }}
           />
         )}
 

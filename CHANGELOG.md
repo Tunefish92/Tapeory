@@ -8,6 +8,14 @@ versions may include breaking changes.
 
 ## [Unreleased]
 
+### Added
+- Editor: text and field boxes have a **Vertical** setting (Top, Middle, Bottom) next to the
+  horizontal alignment, in the web app and the desktop app; a box as tall as the label with
+  **Middle** centres its text on the label. The print places the lines the same way. Imported
+  `.lbx` files keep P-touch's vertical alignment.
+- Editor: **Center on the label – Horizontally / Vertically** under the position of every
+  element moves it to the middle of the label, by its outline as drawn (also when rotated).
+
 ## [0.6.2] - 2026-10-26
 
 ### Fixed
