@@ -120,8 +120,7 @@ installed.
 
 **The Windows version is on hold.** Windows Defender blocks the unsigned program as a false
 positive, so releases don't include it for now. It comes back once the Windows builds are
-code-signed (see [Code signing policy](#code-signing-policy)). On Windows, use the Docker image
-in the meantime.
+code-signed. On Windows, use the Docker image in the meantime.
 
 On first start, Tapeory asks where to keep your data:
 
@@ -582,21 +581,7 @@ It's entirely voluntary and a thank-you only: it doesn't buy features, priority 
 warranty, and the software stays under the MIT license either way. Please don't send money as
 "Friends and Family" on PayPal.
 
-## Code signing policy
-
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by
-[SignPath Foundation](https://signpath.org).
-
-Once the Windows version returns, the Windows programs and setup of each release are built from
-this repository by GitHub Actions and signed there; Windows shows "SignPath Foundation" as their
-publisher. Only Tapeory's own
-programs are signed (`tapeory.exe`, `Tapeory.Api.exe`, `Tapeory.Api.dll` and the setup), not
-the third-party libraries shipped with them.
-
-- Committers and reviewers: [Tunefish92](https://github.com/Tunefish92)
-- Approvers: [Tunefish92](https://github.com/Tunefish92)
-
-### Privacy
+## Privacy
 
 Tapeory doesn't collect data and sends nothing to its authors. It contacts only:
 
@@ -674,24 +659,12 @@ cd Tapeory.Desktop && cargo run                   # the app
 ```
 
 `TAPEORY_DATA_FOLDER` uses another data folder, `TAPEORY_ENGINE` another engine. The packages
-are built by `Tapeory.Desktop/packaging/linux/build.sh <version>` (tar.gz and AppImage) and, on
-Windows, by the CI steps with `Tapeory.Desktop/packaging/windows/tapeory.iss` (Inno Setup).
+are built by `Tapeory.Desktop/packaging/linux/build.sh <version>` (tar.gz and AppImage). There
+is no Windows packaging while the Windows version is on hold; the app's Windows code is kept.
 `TAPEORY_UPDATE_FEED` points the update check at another "latest release" address, to try an
 update before publishing it. `TAPEORY_RENDERER` picks the renderers to try, in order (`wgpu`,
 `glow`, or e.g. `glow,wgpu`); by default Windows tries Direct3D through wgpu first and Linux
 OpenGL through glow.
-
-The Windows packages can also be built on Linux, with Docker:
-
-```bash
-cd Tapeory.Desktop
-docker run --rm -v "$PWD/..":/src -w /src/Tapeory.Desktop messense/cargo-xwin \
-  cargo xwin build --release --target x86_64-pc-windows-msvc      # tapeory.exe
-dotnet publish ../Tapeory.Api -c Release -r win-x64 --self-contained -p:DebugType=none -o <dir>/Tapeory/engine
-# with tapeory.exe copied to <dir>/Tapeory: the setup
-docker run --rm -v <dir>:/work -v "$PWD/packaging/windows":/iss amake/innosetup \
-  /DAppVersion=<version> '/DSourceDir=Z:\work\Tapeory' '/DOutputDir=Z:\work' Z:\\iss\\tapeory.iss
-```
 
 ### Running tests
 
@@ -712,7 +685,7 @@ On every push and pull request to `main`, GitHub Actions:
 2. builds the Docker image, starts it, and checks that it answers, fixes the storage folder
    owner, runs as the app user, and ships its fonts
 3. builds the desktop app for Linux (AppImage and tar.gz) and checks that the packaged engine
-   starts in desktop mode; the Windows job is switched off while the Windows version is on hold
+   starts in desktop mode
 
 Pushes to `main` and version tags (`v*`) then publish a multi-arch image (`amd64`, `arm64`) to
 GitHub Container Registry. If the repository variable `DOCKERHUB_USERNAME` and the secret
