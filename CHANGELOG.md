@@ -8,6 +8,8 @@ versions may include breaking changes.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-11-28
+
 ### Added
 - Editor: text and field boxes have a **Vertical** setting (Top, Middle, Bottom) next to the
   horizontal alignment, in the web app and the desktop app; a box as tall as the label with
@@ -442,7 +444,8 @@ breaking changes between minor versions until 1.0. Everything below is new.
 - There is no authentication. Run Tapeory on a trusted network or behind an authenticating
   reverse proxy.
 
-[Unreleased]: https://github.com/Tunefish92/Tapeory/compare/v0.6.2...HEAD
+[Unreleased]: https://github.com/Tunefish92/Tapeory/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/Tunefish92/Tapeory/compare/v0.6.2...v0.7.0
 [0.6.2]: https://github.com/Tunefish92/Tapeory/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/Tunefish92/Tapeory/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/Tunefish92/Tapeory/compare/v0.5.0...v0.6.0
