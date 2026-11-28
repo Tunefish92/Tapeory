@@ -405,6 +405,7 @@ fn draw_text(painter: &egui::Painter, object: &LabelObject, text: &str, scale: f
     let mut measure = measurer(s.ctx, &family);
     let fitted = fit(text, object.w(), object.h(), size_mm, &fit_mode, &mut measure);
     let line_height = fitted.font_size * LINE_HEIGHT;
+    let top = top_of_text(object.vertical_align.as_deref(), object.h(), fitted.lines.len() as f64 * line_height);
     let pixels = (fitted.font_size as f32 * scale).max(1.0);
     let angle = object.rotation.to_radians() as f32;
 
@@ -421,9 +422,22 @@ fn draw_text(painter: &egui::Painter, object: &LabelObject, text: &str, scale: f
         // line. egui's row also holds the line gap below them, so centring the row would sit
         // the text higher; its row height is only a stand-in until the face has loaded.
         let content = content_height.map_or(height, |content| content * fitted.font_size);
-        let y = index as f64 * line_height + (line_height - content) / 2.0;
+        let y = top + index as f64 * line_height + (line_height - content) / 2.0;
         let position = to_screen(to_label(object, pt(x, y)));
         painter.add(epaint::TextShape::new(position, galley, color).with_angle(angle));
+    }
+}
+
+/// How far the first line starts below the top of the box, as in the web editor (Konva) and the
+/// renderer: "middle" centres the lines in the box, "bottom" puts the last one at its bottom.
+pub fn top_of_text(vertical_align: Option<&str>, box_height: f64, text_height: f64) -> f64 {
+    if box_height <= 0.0 {
+        return 0.0;
+    }
+    match vertical_align {
+        Some("middle") => (box_height - text_height) / 2.0,
+        Some("bottom") => box_height - text_height,
+        _ => 0.0,
     }
 }
 
@@ -519,6 +533,16 @@ fn draw_selection(painter: &egui::Painter, object: &LabelObject, scale: f32, to_
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn places_the_lines_vertically_in_the_box() {
+        assert_eq!(top_of_text(None, 20.0, 15.0), 0.0);
+        assert_eq!(top_of_text(Some("top"), 20.0, 15.0), 0.0);
+        assert_eq!(top_of_text(Some("middle"), 20.0, 15.0), 2.5);
+        assert_eq!(top_of_text(Some("bottom"), 20.0, 15.0), 5.0);
+        // Taller text than its box sticks out at both ends, as in the web editor.
+        assert_eq!(top_of_text(Some("middle"), 10.0, 14.0), -2.0);
+    }
 
     #[test]
     fn parses_colors() {

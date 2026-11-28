@@ -176,12 +176,12 @@ public sealed class LabelRenderer
             switch (obj)
             {
                 case RenderableText text:
-                    DrawText(canvas, text.Text, text.FontSize, text.FontFamily, text.FontWeight, text.Align, text.Fill, text.Width, text.Height, text.Fit);
+                    DrawText(canvas, text.Text, text.FontSize, text.FontFamily, text.FontWeight, text.Align, text.Fill, text.Width, text.Height, text.Fit, text.VerticalAlign);
                     break;
 
                 case RenderableDynamicField field:
                     var value = fieldValues.TryGetValue(field.FieldName, out var v) ? v : string.Empty;
-                    DrawText(canvas, value, field.FontSize, field.FontFamily, field.FontWeight, field.Align, field.Fill, field.Width, field.Height, field.Fit);
+                    DrawText(canvas, value, field.FontSize, field.FontFamily, field.FontWeight, field.Align, field.Fill, field.Width, field.Height, field.Fit, field.VerticalAlign);
                     break;
 
                 case RenderableRect rect:
@@ -232,7 +232,8 @@ public sealed class LabelRenderer
         string fill,
         decimal widthMm,
         decimal heightMm,
-        TextFitMode fit)
+        TextFitMode fit,
+        string verticalAlign = "top")
     {
         if (string.IsNullOrEmpty(text))
         {
@@ -289,13 +290,26 @@ public sealed class LabelRenderer
         var lineHeight = fontSizeMm * TextFitter.LineHeightFactor;
         var lines = fitted.Lines;
 
-        var firstBaseline = BaselineInLine(font, lineHeight);
+        var firstBaseline = BaselineInLine(font, lineHeight) + TopOfText(verticalAlign, (float)heightMm, lines.Count * lineHeight);
 
         for (var i = 0; i < lines.Count; i++)
         {
             canvas.DrawText(lines[i], originX, lineHeight * i + firstBaseline, textAlign, font, paint);
         }
     }
+
+    /// <summary>
+    /// How far the first line starts below the top of the box, as Konva places it in the editor:
+    /// "middle" centres the lines in the box, "bottom" puts the last one at its bottom. Text
+    /// taller than the box sticks out at both ends (middle) or at the top (bottom).
+    /// </summary>
+    internal static float TopOfText(string verticalAlign, float boxHeight, float textHeight) =>
+        boxHeight <= 0 ? 0f : verticalAlign switch
+        {
+            "middle" => (boxHeight - textHeight) / 2f,
+            "bottom" => boxHeight - textHeight,
+            _ => 0f
+        };
 
     /// <summary>
     /// Where the baseline sits below the top of a line, placed the way the editor (Konva) does it:

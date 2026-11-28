@@ -78,6 +78,9 @@ pub struct LabelObject {
     pub font_weight: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub align: Option<String>,
+    /// "top", "middle" or "bottom" within the box; absent (= top) in older documents.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub vertical_align: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fill: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -144,6 +147,7 @@ impl LabelObject {
             font_family: None,
             font_weight: None,
             align: None,
+            vertical_align: None,
             fill: None,
             fit: None,
             field_name: None,

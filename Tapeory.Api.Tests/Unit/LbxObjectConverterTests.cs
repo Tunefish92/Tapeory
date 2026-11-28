@@ -33,7 +33,8 @@ public sealed class LbxObjectConverterTests
         string size = "48.0pt",
         string align = "LEFT",
         string mergeField = "",
-        int stringItemCount = 1)
+        int stringItemCount = 1,
+        string verticalAlign = "TOP")
     {
         var objectStyle = new XElement(
             Pt + "objectStyle",
@@ -56,7 +57,7 @@ public sealed class LbxObjectConverterTests
                 TextNs + "ptFontInfo",
                 new XElement(TextNs + "logFont", new XAttribute("name", fontName), new XAttribute("weight", weight)),
                 new XElement(TextNs + "fontExt", new XAttribute("size", size), new XAttribute("textColor", "#123456"))),
-            new XElement(TextNs + "textAlign", new XAttribute("horizontalAlignment", align)),
+            new XElement(TextNs + "textAlign", new XAttribute("horizontalAlignment", align), new XAttribute("verticalAlignment", verticalAlign)),
             stringItems,
             new XElement(Pt + "data", content));
     }
@@ -173,6 +174,20 @@ public sealed class LbxObjectConverterTests
         var result = LbxObjectConverter.Convert(doc);
 
         Assert.Equal(expected, ParseObjects(result.EditorJson)[0].GetProperty("align").GetString());
+    }
+
+    [Theory]
+    [InlineData("TOP", "top")]
+    [InlineData("CENTER", "middle")]
+    [InlineData("BOTTOM", "bottom")]
+    [InlineData("", "top")]
+    public void Convert_MapsVerticalAlignment(string source, string expected)
+    {
+        var doc = BuildDocument("50pt", "25pt", TextObject(verticalAlign: source), TextObject(verticalAlign: source, mergeField: "Name"));
+
+        var objects = ParseObjects(LbxObjectConverter.Convert(doc).EditorJson);
+
+        Assert.Equal([expected, expected], objects.EnumerateArray().Select(o => o.GetProperty("verticalAlign").GetString()));
     }
 
     [Fact]

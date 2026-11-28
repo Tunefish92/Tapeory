@@ -14,7 +14,7 @@ MariaDB database.
 > Printing works with 34 Brother P-touch (PT) and QL label printers in Brother's raster format,
 > with live status over SNMP; see the [supported printers](https://github.com/Tunefish92/Tapeory/blob/main/docs/printers.md).
 
-No server? Tapeory also runs as a **desktop app for Windows and Linux**, with everything
+No server? Tapeory also runs as a **desktop app for Linux**, with everything
 included: [download it from the latest release](https://github.com/Tunefish92/Tapeory/releases/latest).
 It can also share its database with this container.
 
@@ -100,7 +100,7 @@ install extra font packages.
 | Tag | Contents |
 | --- | --- |
 | `latest` | The newest release |
-| `0.6.2`, `0.6.1`, … | One specific release |
+| `0.7.0`, `0.6.2`, … | One specific release |
 
 All tags are multi-arch (`amd64`, `arm64`). The same image is on GitHub Container Registry as
 `ghcr.io/tunefish92/tapeory`.

@@ -289,4 +289,47 @@ describe("PropertiesPanel", () => {
 
     vi.unstubAllGlobals();
   });
+
+  it("sets where a text's lines sit in its box", () => {
+    const onChange = vi.fn();
+    render(
+      <PropertiesPanel
+        object={createTextObject()}
+        onChange={onChange}
+        onDelete={vi.fn()}
+        onDuplicate={vi.fn()}
+        onReorder={vi.fn()}
+      />,
+    );
+
+    const vertical = screen.getByLabelText("Vertical");
+    expect(vertical).toHaveValue("top");
+    fireEvent.change(vertical, { target: { value: "middle" } });
+
+    expect(onChange).toHaveBeenCalledWith({ verticalAlign: "middle" });
+  });
+
+  it.each([
+    ["text", createTextObject({ x: 0, y: 0, width: 30, height: 8, rotation: 0 })],
+    ["barcode", createBarcodeObject({ x: 0, y: 0, width: 30, height: 8, rotation: 0 })],
+    ["rectangle", createRectObject({ x: 0, y: 0, width: 30, height: 8, rotation: 0 })],
+  ])("centres a %s on the label", (_, object) => {
+    const onChange = vi.fn();
+    render(
+      <PropertiesPanel
+        object={object}
+        onChange={onChange}
+        onDelete={vi.fn()}
+        onDuplicate={vi.fn()}
+        onReorder={vi.fn()}
+        labelSize={{ widthMm: 62, heightMm: 12 }}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Horizontally" }));
+    fireEvent.click(screen.getByRole("button", { name: "Vertically" }));
+
+    expect(onChange).toHaveBeenCalledWith({ x: 16 });
+    expect(onChange).toHaveBeenCalledWith({ y: 2 });
+  });
 });

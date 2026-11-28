@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  centerOnLabel,
   addObject,
   createBarcodeObject,
   createDynamicFieldObject,
@@ -297,5 +298,29 @@ describe("defaultFontFamily", () => {
   it("is the bundled Inter, or the first font, where Arial is missing", () => {
     expect(defaultFontFamily(["DejaVu Sans", "Inter"])).toBe("Inter");
     expect(defaultFontFamily(["DejaVu Sans"])).toBe("DejaVu Sans");
+  });
+});
+
+describe("centerOnLabel", () => {
+  it("puts a box's middle on the label's middle, across or up and down", () => {
+    const box = createRectObject({ x: 1, y: 1, width: 20, height: 4, rotation: 0 });
+
+    expect(centerOnLabel(box, 62, 12, "horizontal")).toEqual({ x: 21 });
+    expect(centerOnLabel(box, 62, 12, "vertical")).toEqual({ y: 4 });
+  });
+
+  it("centres a rotated object by its outline as drawn", () => {
+    // Turned 90° clockwise around its origin, a 20 × 4 box covers x − 4 … x and y … y + 20.
+    const box = createRectObject({ x: 0, y: 0, width: 20, height: 4, rotation: 90 });
+
+    expect(centerOnLabel(box, 62, 29, "horizontal")).toEqual({ x: 33 });
+    expect(centerOnLabel(box, 62, 29, "vertical")).toEqual({ y: 4.5 });
+  });
+
+  it("centres a line by its points", () => {
+    const line = createLineObject({ x: 0, y: 0, points: [2, 1, 12, 1], rotation: 0 });
+
+    expect(centerOnLabel(line, 30, 9, "horizontal")).toEqual({ x: 8 });
+    expect(centerOnLabel(line, 30, 9, "vertical")).toEqual({ y: 3.5 });
   });
 });

@@ -878,6 +878,7 @@ impl EditorPage {
                 families: &families,
                 field_names,
                 barcodes: &mut self.barcodes,
+                label_size: (self.document.width_mm, self.document.height_mm),
             };
             let Some(object) = self.document.find_mut(&id) else { return };
             match properties::show(ui, object, &mut context) {

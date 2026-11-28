@@ -444,3 +444,26 @@
   font-size: var(--fs-xs);
   color: var(--color-text-muted);
 }
+
+.properties-center {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.properties-center__label {
+  font-size: var(--fs-sm);
+  color: var(--color-text-muted);
+}
+
+.properties-center__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.properties-center__buttons .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}

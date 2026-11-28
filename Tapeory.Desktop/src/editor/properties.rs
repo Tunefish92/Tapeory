@@ -5,6 +5,7 @@ use eframe::egui::{self, Color32, RichText};
 
 use super::canvas::{Barcodes, color_hex, parse_color};
 use super::document::{Kind, LabelObject, Reorder, SYMBOLOGIES, two_dimensional};
+use super::geometry;
 use crate::api::Api;
 use crate::fonts::{self, face};
 use crate::i18n::{t, tf};
@@ -25,6 +26,8 @@ pub struct Context<'a> {
     pub families: &'a [String],
     pub field_names: Vec<String>,
     pub barcodes: &'a mut Barcodes,
+    /// The label's width and height in mm, for centring the object on it.
+    pub label_size: (f64, f64),
 }
 
 #[derive(Clone, Copy)]
@@ -258,7 +261,7 @@ fn section_box(ui: &mut egui::Ui, section: Section, object: &mut LabelObject, c:
                         },
                     );
                 }
-                Section::Layout { sized } => layout(ui, object, c.unit, sized),
+                Section::Layout { sized } => layout(ui, object, c.unit, c.label_size, sized),
                 Section::Options => options(ui, object),
             }
         });
@@ -324,7 +327,7 @@ fn length(ui: &mut egui::Ui, value: &mut f64, unit: Unit, min: f64) -> bool {
     response.changed()
 }
 
-fn layout(ui: &mut egui::Ui, object: &mut LabelObject, unit: Unit, sized: bool) {
+fn layout(ui: &mut egui::Ui, object: &mut LabelObject, unit: Unit, label_size: (f64, f64), sized: bool) {
     pair(
         ui,
         |ui| field(ui, &with_unit("editor.properties.x", unit), |ui| _ = length(ui, &mut object.x, unit, -1000.0)),
@@ -362,6 +365,19 @@ fn layout(ui: &mut egui::Ui, object: &mut LabelObject, unit: Unit, sized: bool) 
         },
         |_| {},
     );
+
+    // Moves the object to the middle of the label, across or up and down.
+    field(ui, &t("editor.properties.centerOnLabel"), |ui| {
+        ui.horizontal_wrapped(|ui| {
+            let (width, height) = label_size;
+            if ui.add(PillButton::new(&t("editor.properties.centerHorizontally"), ButtonKind::Secondary)).clicked() {
+                geometry::center_on_label(object, width, height, true);
+            }
+            if ui.add(PillButton::new(&t("editor.properties.centerVertically"), ButtonKind::Secondary)).clicked() {
+                geometry::center_on_label(object, width, height, false);
+            }
+        });
+    });
 }
 
 fn options(ui: &mut egui::Ui, object: &mut LabelObject) {
@@ -445,6 +461,33 @@ fn font(ui: &mut egui::Ui, object: &mut LabelObject, c: &mut Context) {
                 });
             })
         },
+    );
+
+    pair(
+        ui,
+        |ui| {
+            field(ui, &t("editor.properties.verticalAlign"), |ui| {
+                let shown = |value: &str| {
+                    t(match value {
+                        "middle" => "editor.properties.verticalMiddle",
+                        "bottom" => "editor.properties.verticalBottom",
+                        _ => "editor.properties.verticalTop",
+                    })
+                };
+                edit(&mut object.vertical_align, "top".to_string(), |vertical| {
+                    egui::ComboBox::from_id_salt("vertical-align").width(ui.available_width()).selected_text(shown(vertical)).show_ui(
+                        ui,
+                        |ui| {
+                            crate::ui::widgets::compact_menu(ui);
+                            for value in ["top", "middle", "bottom"] {
+                                ui.selectable_value(vertical, value.to_string(), shown(value));
+                            }
+                        },
+                    );
+                });
+            })
+        },
+        |_| {},
     );
 
     let mut bold = object.bold();
