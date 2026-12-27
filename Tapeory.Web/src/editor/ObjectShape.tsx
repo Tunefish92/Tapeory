@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import type Konva from "konva";
 import type { KonvaEventObject } from "konva/lib/Node";
 import { Ellipse as KonvaEllipse, Image as KonvaImage, Line as KonvaLine, Rect as KonvaRect, Text as KonvaText } from "react-konva";
+import { cssFontFamily, textAsPrinted } from "../api/fonts";
 import { BarcodeShape } from "./BarcodeShape";
 import { PT_TO_MM } from "./constants";
 import { createCanvasMeasure, fitText, LINE_HEIGHT } from "./fitText";
@@ -126,7 +127,14 @@ function TextShape({
 
   const fitted = useMemo(
     () =>
-      fitText(text, object.width, object.height, object.fontSize * PT_TO_MM, fit, createCanvasMeasure(object.fontFamily, bold)),
+      fitText(
+        textAsPrinted(text, object.fontFamily, bold),
+        object.width,
+        object.height,
+        object.fontSize * PT_TO_MM,
+        fit,
+        createCanvasMeasure(object.fontFamily, bold),
+      ),
     // fontsVersion: re-measure once the real font has loaded.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [text, object.width, object.height, object.fontSize, object.fontFamily, bold, fit, fontsVersion],
@@ -146,7 +154,7 @@ function TextShape({
       lineHeight={LINE_HEIGHT}
       // Line breaks come from fitText (or the typed text), exactly as the renderer does it.
       wrap="none"
-      fontFamily={object.fontFamily}
+      fontFamily={cssFontFamily(object.fontFamily, bold)}
       fontStyle={bold ? "bold" : "normal"}
       align={object.align}
       verticalAlign={object.verticalAlign ?? "top"}
