@@ -1,0 +1,81 @@
+name: Windows
+
+# The server with the web app, built and tested on Windows. The zip it leaves needs no installation:
+# unpack it and start run.cmd. (The desktop app is not part of it; its Windows version is on hold.)
+on:
+  push:
+    branches: [windows-build, combined]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    name: Server and web app
+    runs-on: windows-latest
+    env:
+      TAPEORY_DATABASE: sqlite
+      TAPEORY_TEST_DATABASE: sqlite
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: Tapeory.Web/package-lock.json
+
+      - name: Test
+        run: dotnet test Tapeory.slnx -c Release
+
+      - name: Build the web app
+        working-directory: Tapeory.Web
+        run: |
+          npm ci
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npm run build
+
+      - name: Package
+        run: |
+          dotnet publish Tapeory.Api -c Release -r win-x64 --self-contained true -o dist
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Force dist/wwwroot | Out-Null
+          Copy-Item -Recurse -Force Tapeory.Web/dist/* dist/wwwroot
+          @(
+            '@echo off'
+            'rem Tapeory on http://localhost:8080 and, if the firewall allows it, for the whole network.'
+            'cd /d "%~dp0"'
+            'set TAPEORY_DATABASE=sqlite'
+            'set TAPEORY_STORAGE_PATH=%LOCALAPPDATA%\Tapeory-Server'
+            'set ASPNETCORE_URLS=http://+:8080'
+            'Tapeory.Api.exe'
+            'pause'
+          ) | Set-Content -Encoding ascii dist/run.cmd
+
+      - name: Smoke test
+        env:
+          TAPEORY_STORAGE_PATH: ${{ runner.temp }}\tapeory
+          ASPNETCORE_URLS: http://127.0.0.1:8080
+        run: |
+          $server = Start-Process -PassThru -NoNewWindow -WorkingDirectory dist dist/Tapeory.Api.exe
+          try {
+            $health = Invoke-RestMethod http://127.0.0.1:8080/api/health -MaximumRetryCount 30 -RetryIntervalSec 1
+            $health | ConvertTo-Json
+            if (-not $health.databaseConnected) { throw "The database isn't connected." }
+            $page = Invoke-WebRequest http://127.0.0.1:8080/
+            if ($page.Content -notmatch 'id="root"') { throw "The web app isn't served." }
+          } finally {
+            Stop-Process $server
+          }
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tapeory-server-windows
+          path: dist
