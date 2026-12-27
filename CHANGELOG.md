@@ -8,6 +8,10 @@ versions may include breaking changes.
 
 ## [Unreleased]
 
+### Fixed
+- Web app: the menu no longer wraps or runs out of the page in a narrow window, such as half a
+  screen.
+
 ## [0.7.1] - 2026-12-28
 
 ### Fixed
