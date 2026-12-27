@@ -8,6 +8,12 @@ versions may include breaking changes.
 
 ## [Unreleased]
 
+### Changed
+- Web app, on phones and tablets: fields, buttons and checkboxes are large enough for a finger, and
+  iPhones no longer zoom in on a tapped field. The editor opens a label at a size that fits the
+  screen, two fingers zoom it, and swiping across the label scrolls the page: only the selected
+  element moves with the finger, so tap it first.
+
 ## [0.7.1] - 2026-12-28
 
 ### Fixed
