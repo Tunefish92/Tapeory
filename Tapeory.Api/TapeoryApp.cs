@@ -183,6 +183,9 @@ public static class TapeoryApp
         }
         else if (app.Configuration.GetValue("TAPEORY_AUTO_MIGRATE", true))
         {
+            // A SQLite database lives in the storage folder, which a first start still has to create.
+            app.Services.GetRequiredService<StorageService>().EnsureDirectories();
+
             using var scope = app.Services.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
             InstalledVersion.MigrateAsync(db, UpdateChecker.CurrentVersion, CancellationToken.None).GetAwaiter().GetResult();
