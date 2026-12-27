@@ -15,11 +15,15 @@ namespace Tapeory.Api.Tests.Integration;
 /// </summary>
 public sealed class TapeoryWebApplicationFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    private readonly MySqlContainer _mysql = new MySqlBuilder("mysql:8.4")
-        .WithDatabase("tapeory_test")
-        .WithUsername("tapeory")
-        .WithPassword("tapeory")
-        .Build();
+    // Only for MySQL runs, where the server runs in Docker: Build() already looks for Docker, and
+    // fails without it.
+    private readonly MySqlContainer? _mysql = UseSqlite
+        ? null
+        : new MySqlBuilder("mysql:8.4")
+            .WithDatabase("tapeory_test")
+            .WithUsername("tapeory")
+            .WithPassword("tapeory")
+            .Build();
 
     private readonly string _storagePath = Directory.CreateTempSubdirectory("tapeory-tests-").FullName;
 
@@ -32,15 +36,18 @@ public sealed class TapeoryWebApplicationFactory : WebApplicationFactory<Program
         string.Equals(Environment.GetEnvironmentVariable("TAPEORY_TEST_DATABASE"), "sqlite", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Lets setup tests enter this container's details into an unconfigured host.</summary>
-    public string MySqlHost => UseSqlite ? "localhost" : _mysql.Hostname;
+    public string MySqlHost => _mysql?.Hostname ?? "localhost";
 
-    public int MySqlPort => UseSqlite ? MySqlBuilder.MySqlPort : _mysql.GetMappedPublicPort(MySqlBuilder.MySqlPort);
+    public int MySqlPort => _mysql?.GetMappedPublicPort(MySqlBuilder.MySqlPort) ?? MySqlBuilder.MySqlPort;
 
-    public Task InitializeAsync() => UseSqlite ? Task.CompletedTask : _mysql.StartAsync();
+    public Task InitializeAsync() => _mysql?.StartAsync() ?? Task.CompletedTask;
 
     async Task IAsyncLifetime.DisposeAsync()
     {
-        await _mysql.DisposeAsync();
+        if (_mysql is not null)
+        {
+            await _mysql.DisposeAsync();
+        }
 
         if (Directory.Exists(_storagePath))
         {
@@ -56,7 +63,7 @@ public sealed class TapeoryWebApplicationFactory : WebApplicationFactory<Program
         {
             config.AddInMemoryCollection(new Dictionary<string, string?>
             {
-                [UseSqlite ? "TAPEORY_DATABASE" : "ConnectionStrings:Default"] = UseSqlite ? "sqlite" : _mysql.GetConnectionString(),
+                [UseSqlite ? "TAPEORY_DATABASE" : "ConnectionStrings:Default"] = _mysql?.GetConnectionString() ?? "sqlite",
                 ["TAPEORY_STORAGE_PATH"] = _storagePath,
                 ["TAPEORY_AUTO_MIGRATE"] = "true"
             });
