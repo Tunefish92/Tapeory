@@ -282,6 +282,8 @@
     "visibility": "Visibilidad",
     "readOnlyOwned": "Esta plantilla es de {{name}}. Puedes imprimirla o hacer tu propia copia; solo {{name}} o un administrador pueden cambiarla.",
     "readOnlyShared": "Solo un administrador puede cambiar esta plantilla compartida. Puedes imprimirla o hacer tu propia copia.",
+    "readOnlyForGuests": "Otra persona creó esta plantilla. Puedes imprimirla, o hacer tu propia copia y cambiarla.",
+    "guestHint": "Todos pueden ver e imprimir lo que guardes aquí. Podrás cambiarlo más adelante en este navegador, hasta 30 días después de guardarlo por última vez.",
     "duplicateToEdit": "Duplicar para editar",
     "printArea": "Línea discontinua: lo que se puede imprimir en esta cinta. Unos {{vertical}} mm arriba y abajo quedan en blanco.",
     "printAreaEnds": "También unos {{horizontal}} mm en cada extremo.",
@@ -714,7 +716,9 @@
     "usersDeleteTemplates": "Sus plantillas",
     "usersDeleteTransfer": "Transferírmelas (siguen siendo privadas)",
     "usersDeleteTemplatesToo": "Eliminarlas también",
-    "usersDeleteAction": "Eliminar cuenta"
+    "usersDeleteAction": "Eliminar cuenta",
+    "guestPrinting": "Permitir diseñar e imprimir sin iniciar sesión",
+    "guestPrintingHint": "Cualquiera que tenga acceso a Tapeory podrá ver, copiar e imprimir las plantillas públicas, incluidas las anteriores a las cuentas, y crear otras nuevas, que también serán públicas. Sus trabajos aparecen en el historial como «Guest». El historial, las impresoras y la configuración siguen necesitando una cuenta."
   },
   "setup": {
     "title": "Te damos la bienvenida a Tapeory",
@@ -772,7 +776,8 @@
     "roleAdmin": "Administrador",
     "roleUser": "Usuario",
     "openBanner": "Cualquiera en tu red puede usar Tapeory. Crea una cuenta de administrador para exigir el inicio de sesión.",
-    "openBannerAction": "Crear cuenta"
+    "openBannerAction": "Crear cuenta",
+    "guestNeedsAccount": "Esta página necesita una cuenta. Inicia sesión para abrirla."
   },
   "desktop": {
     "starting": "Iniciando Tapeory…",

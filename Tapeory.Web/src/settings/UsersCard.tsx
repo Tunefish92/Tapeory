@@ -10,6 +10,7 @@ import {
   type UserResponse,
   type UserRole,
 } from "../api/auth";
+import { getSettings, updateSettings } from "../api/settings";
 import { useAuth } from "../auth/AuthContext";
 import { formatRelativeTime } from "../relativeTime";
 
@@ -30,6 +31,8 @@ export function UsersCard({ icon }: { icon: ReactNode }) {
   const [editing, setEditing] = useState<EditState | null>(null);
   const [temporary, setTemporary] = useState<TemporaryPasswordResponse | null>(null);
   const [deleting, setDeleting] = useState<{ user: UserResponse; templates: "transfer" | "delete" } | null>(null);
+  // Null until the setting is known.
+  const [guestPrinting, setGuestPrinting] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -48,6 +51,12 @@ export function UsersCard({ icon }: { icon: ReactNode }) {
   useEffect(() => {
     void reload();
   }, [reload]);
+
+  useEffect(() => {
+    getSettings()
+      .then((settings) => setGuestPrinting(settings.guestPrinting))
+      .catch(() => setGuestPrinting(null));
+  }, []);
 
   async function run(action: () => Promise<void>) {
     setBusy(true);
@@ -82,6 +91,10 @@ export function UsersCard({ icon }: { icon: ReactNode }) {
       setEditing(null);
       if (editing.id === me?.id) await refreshMe();
     });
+  }
+
+  function handleGuestPrinting(allowed: boolean) {
+    void run(async () => setGuestPrinting((await updateSettings({ guestPrinting: allowed })).guestPrinting));
   }
 
   function handleReset(user: UserResponse) {
@@ -300,6 +313,21 @@ export function UsersCard({ icon }: { icon: ReactNode }) {
           {t("settings.usersAdd")}
         </button>
       </form>
+
+      {guestPrinting !== null && (
+        <div className="settings-users__guests">
+          <label>
+            <input
+              type="checkbox"
+              checked={guestPrinting}
+              disabled={busy}
+              onChange={(e) => handleGuestPrinting(e.target.checked)}
+            />
+            {t("settings.guestPrinting")}
+          </label>
+          <p className="settings-users__hint">{t("settings.guestPrintingHint")}</p>
+        </div>
+      )}
     </div>
   );
 }

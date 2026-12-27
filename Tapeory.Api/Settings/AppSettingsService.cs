@@ -7,10 +7,13 @@ namespace Tapeory.Api.Settings;
 /// <summary>User preferences for the whole installation. Null means "not chosen yet", so the
 /// browser can fall back to its own default (e.g. the OS color scheme) until someone picks.</summary>
 /// <param name="PreReleases">The update check also offers pre-releases (beta versions).</param>
-public sealed record AppSettingsResponse(string? Language, string? Theme, string? Unit, bool PreReleases = false);
+/// <param name="GuestPrinting">Labels can be designed and printed without signing in.</param>
+public sealed record AppSettingsResponse(
+    string? Language, string? Theme, string? Unit, bool PreReleases = false, bool GuestPrinting = false);
 
 /// <summary>Partial update: only non-null properties are changed.</summary>
-public sealed record UpdateAppSettingsRequest(string? Language, string? Theme, string? Unit, bool? PreReleases = null);
+public sealed record UpdateAppSettingsRequest(
+    string? Language, string? Theme, string? Unit, bool? PreReleases = null, bool? GuestPrinting = null);
 
 /// <summary>
 /// Stores the app-wide preferences (language, theme, measurement unit) as rows in the
@@ -22,6 +25,7 @@ public sealed class AppSettingsService(AppDbContext db)
     public const string ThemeKey = "ui.theme";
     public const string UnitKey = "ui.unit";
     public const string PreReleasesKey = "updates.preReleases";
+    public const string GuestPrintingKey = "auth.guestPrinting";
 
     public static readonly IReadOnlyList<string> Languages = ["en", "de", "it", "fr", "es"];
     public static readonly IReadOnlyList<string> Themes = ["light", "dark", "system"];
@@ -30,7 +34,8 @@ public sealed class AppSettingsService(AppDbContext db)
     public async Task<AppSettingsResponse> GetAsync(CancellationToken cancellationToken)
     {
         var values = await db.ApplicationSettings
-            .Where(s => s.Key == LanguageKey || s.Key == ThemeKey || s.Key == UnitKey || s.Key == PreReleasesKey)
+            .Where(s => s.Key == LanguageKey || s.Key == ThemeKey || s.Key == UnitKey
+                || s.Key == PreReleasesKey || s.Key == GuestPrintingKey)
             .ToDictionaryAsync(s => s.Key, s => s.Value, cancellationToken);
 
         // Anything unrecognized (hand-edited row, value from a future version) reads as unset
@@ -39,8 +44,13 @@ public sealed class AppSettingsService(AppDbContext db)
             Allowed(values.GetValueOrDefault(LanguageKey), Languages),
             Allowed(values.GetValueOrDefault(ThemeKey), Themes),
             Allowed(values.GetValueOrDefault(UnitKey), Units),
-            values.GetValueOrDefault(PreReleasesKey) == "true");
+            values.GetValueOrDefault(PreReleasesKey) == "true",
+            values.GetValueOrDefault(GuestPrintingKey) == "true");
     }
+
+    /// <summary>Whether public templates can be printed without signing in.</summary>
+    public Task<bool> IsGuestPrintingAllowedAsync(CancellationToken cancellationToken) =>
+        db.ApplicationSettings.AnyAsync(s => s.Key == GuestPrintingKey && s.Value == "true", cancellationToken);
 
     /// <summary>Returns the validation errors keyed by property name; empty when valid.</summary>
     public static Dictionary<string, string[]> Validate(UpdateAppSettingsRequest request)
@@ -69,6 +79,7 @@ public sealed class AppSettingsService(AppDbContext db)
         if (request.Theme is not null) changes[ThemeKey] = request.Theme;
         if (request.Unit is not null) changes[UnitKey] = request.Unit;
         if (request.PreReleases is { } preReleases) changes[PreReleasesKey] = preReleases ? "true" : "false";
+        if (request.GuestPrinting is { } guestPrinting) changes[GuestPrintingKey] = guestPrinting ? "true" : "false";
 
         if (changes.Count > 0)
         {

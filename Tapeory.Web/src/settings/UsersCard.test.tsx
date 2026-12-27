@@ -30,6 +30,8 @@ const auth: AuthContextValue = {
   canAdminister: true,
   signOut: async () => {},
   startCreatingAccount: () => {},
+  startSigningIn: () => {},
+  isGuest: false,
   refresh: async () => {},
 };
 
@@ -132,5 +134,22 @@ describe("UsersCard", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Tapeory needs at least one active administrator.");
     const call = fetchMock.mock.calls.find(([, init]) => init?.method === "DELETE");
     expect(String(call?.[0])).toContain("/users/2?templates=delete");
+  });
+
+  it("turns printing without signing in on", async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) =>
+      String(input).endsWith("/settings") ? jsonResponse({ guestPrinting: init?.method === "PUT" }) : jsonResponse(users),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    renderCard();
+
+    const box = await screen.findByRole("checkbox", { name: "Allow designing and printing without signing in" });
+    expect(box).not.toBeChecked();
+    fireEvent.click(box);
+
+    await waitFor(() => expect(box).toBeChecked());
+    const saved = fetchMock.mock.calls.find(([, init]) => init?.method === "PUT");
+    expect(JSON.parse(String(saved?.[1]?.body))).toEqual({ guestPrinting: true });
   });
 });

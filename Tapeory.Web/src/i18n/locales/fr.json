@@ -282,6 +282,8 @@
     "visibility": "Visibilité",
     "readOnlyOwned": "Ce modèle appartient à {{name}}. Vous pouvez l’imprimer ou en faire votre propre copie ; seuls {{name}} ou un administrateur peuvent le modifier.",
     "readOnlyShared": "Seul un administrateur peut modifier ce modèle partagé. Vous pouvez l’imprimer ou en faire votre propre copie.",
+    "readOnlyForGuests": "Ce modèle a été créé par quelqu’un d’autre. Vous pouvez l’imprimer, ou en faire votre propre copie et la modifier.",
+    "guestHint": "Tout le monde peut voir et imprimer ce que vous enregistrez ici. Vous pourrez le modifier plus tard dans ce navigateur, jusqu’à 30 jours après le dernier enregistrement.",
     "duplicateToEdit": "Dupliquer pour modifier",
     "printArea": "Ligne en pointillés : ce qui peut être imprimé sur ce ruban. Environ {{vertical}} mm en haut et en bas restent vides.",
     "printAreaEnds": "Environ {{horizontal}} mm à chaque extrémité également.",
@@ -714,7 +716,9 @@
     "usersDeleteTemplates": "Ses modèles",
     "usersDeleteTransfer": "Me les transférer (ils restent privés)",
     "usersDeleteTemplatesToo": "Les supprimer aussi",
-    "usersDeleteAction": "Supprimer le compte"
+    "usersDeleteAction": "Supprimer le compte",
+    "guestPrinting": "Autoriser la création et l’impression sans connexion",
+    "guestPrintingHint": "Toute personne ayant accès à Tapeory peut alors voir, copier et imprimer les modèles publics, y compris ceux créés avant les comptes, et en créer de nouveaux, publics eux aussi. Ses impressions apparaissent dans l’historique sous « Guest ». L’historique, les imprimantes et les paramètres nécessitent toujours un compte."
   },
   "setup": {
     "title": "Bienvenue dans Tapeory",
@@ -772,7 +776,8 @@
     "roleAdmin": "Administrateur",
     "roleUser": "Utilisateur",
     "openBanner": "Tout le monde sur votre réseau peut utiliser Tapeory. Créez un compte administrateur pour exiger une connexion.",
-    "openBannerAction": "Créer un compte"
+    "openBannerAction": "Créer un compte",
+    "guestNeedsAccount": "Cette page nécessite un compte. Connectez-vous pour l’ouvrir."
   },
   "desktop": {
     "starting": "Démarrage de Tapeory…",

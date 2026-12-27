@@ -12,6 +12,8 @@ const signedIn: AuthContextValue = {
   canAdminister: false,
   signOut: async () => {},
   startCreatingAccount: () => {},
+  startSigningIn: () => {},
+  isGuest: false,
   refresh: async () => {},
 };
 

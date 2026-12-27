@@ -1,3 +1,4 @@
+using Tapeory.Api.Auth;
 using Tapeory.Api.Templates;
 using System.Text.Json;
 using Tapeory.Api.Barcodes;
@@ -23,11 +24,19 @@ public sealed class PrintJobService(
     private TemplateAccess Viewer => TemplateAccess.For(http?.HttpContext?.User ?? new System.Security.Claims.ClaimsPrincipal());
 
     /// <summary>The print history the signed-in account may see: users their own jobs,
-    /// administrators all of them (including jobs from before accounts existed).</summary>
+    /// administrators all of them (including jobs from before accounts existed), and guests the
+    /// ones they printed in this browser.</summary>
     private IQueryable<PrintJob> VisibleJobs()
     {
         var viewer = Viewer;
         var jobs = db.PrintJobs.Where(job => job.DeletedAt == null);
+
+        if (viewer.IsGuest)
+        {
+            var ownJobs = GuestAccess.JobIds(http!.HttpContext!.User);
+            return jobs.Where(job => job.PrintedByUserId == null && ownJobs.Contains(job.Id));
+        }
+
         return viewer.IsAdmin ? jobs : jobs.Where(job => job.PrintedByUserId == viewer.UserId);
     }
 
@@ -370,5 +379,5 @@ public sealed class PrintJobService(
             .Include(job => job.Items);
 }
 
-/// <summary>The signed-in account submitting a print job.</summary>
-public sealed record PrintAuthor(int UserId, string Name);
+/// <summary>The signed-in account submitting a print job, or a guest, who has no id.</summary>
+public sealed record PrintAuthor(int? UserId, string Name);

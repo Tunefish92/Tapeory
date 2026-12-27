@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Tapeory.Api.Auth;
 using Tapeory.Api.PrintData;
 using Tapeory.Api.Templates;
 
@@ -15,6 +16,7 @@ public sealed class PrintDataController(TemplateService templates, PrintDataFetc
     /// choice; <paramref name="locale"/> (e.g. "de-DE") decides how Excel's region-dependent
     /// dates are written.</summary>
     [HttpPost("parse")]
+    [AllowGuests]
     // Twice the limit gets through to the check below, which says what is wrong; the framework's
     // own refusal of a larger upload doesn't.
     [RequestSizeLimit(PrintDataReader.MaxSizeBytes * 2)]
@@ -57,7 +59,8 @@ public sealed class PrintDataController(TemplateService templates, PrintDataFetc
     }
 
     /// <summary>Gets the data from a web address (a REST endpoint answering JSON, or a file served
-    /// over HTTP) and reads it like an uploaded file. The server makes the request.</summary>
+    /// over HTTP) and reads it like an uploaded file. The server makes the request, so this isn't for
+    /// guests: they could reach whatever the server can.</summary>
     [HttpPost("fetch")]
     public async Task<IActionResult> Fetch([FromBody] FetchPrintDataRequest request, CancellationToken cancellationToken)
     {

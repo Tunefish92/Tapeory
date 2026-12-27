@@ -7,9 +7,14 @@ export interface ServerSettings {
   unit: string | null;
   /** The update check also offers pre-releases (beta versions). */
   preReleases: boolean;
+  /** Labels can be designed and printed without signing in. */
+  guestPrinting: boolean;
 }
 
-export type SettingsPatch = Partial<Record<"language" | "theme" | "unit", string>> & { preReleases?: boolean };
+export type SettingsPatch = Partial<Record<"language" | "theme" | "unit", string>> & {
+  preReleases?: boolean;
+  guestPrinting?: boolean;
+};
 
 async function parse(response: Response): Promise<ServerSettings> {
   if (!response.ok) {
@@ -23,6 +28,7 @@ async function parse(response: Response): Promise<ServerSettings> {
     theme: body?.theme ?? null,
     unit: body?.unit ?? null,
     preReleases: body?.preReleases === true,
+    guestPrinting: body?.guestPrinting === true,
   };
 }
 

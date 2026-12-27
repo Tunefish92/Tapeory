@@ -108,7 +108,8 @@ All tags are multi-arch (`amd64`, `arm64`). The same image is on GitHub Containe
 ## Security
 
 Right after the database setup, Tapeory asks you to create the first account, which is the
-administrator; from then on everyone has to sign in. Administrators add more accounts, as
+administrator; from then on everyone has to sign in, unless you allow designing and printing labels
+without an account (off by default). Administrators add more accounts, as
 administrators or users, in Settings → Users. Templates are private to their creator until made
 public, and each account sees its own print history. Installs upgraded from 0.3 or older stay open until the
 first account is created. Tapeory serves plain HTTP: for access from outside your home network,

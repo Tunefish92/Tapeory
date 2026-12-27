@@ -282,6 +282,8 @@
     "visibility": "Visibilità",
     "readOnlyOwned": "Questo è un modello di {{name}}. Puoi stamparlo o crearne una tua copia; solo {{name}} o un amministratore possono modificarlo.",
     "readOnlyShared": "Questo modello condiviso può essere modificato solo da un amministratore. Puoi stamparlo o crearne una tua copia.",
+    "readOnlyForGuests": "Questo modello è stato creato da qualcun altro. Puoi stamparlo, oppure crearne una tua copia e modificarla.",
+    "guestHint": "Tutti possono vedere e stampare ciò che salvi qui. Potrai modificarlo più avanti in questo browser, fino a 30 giorni dopo l’ultimo salvataggio.",
     "duplicateToEdit": "Duplica per modificare",
     "printArea": "Linea tratteggiata: ciò che si può stampare su questo nastro. Circa {{vertical}} mm in alto e in basso restano vuoti.",
     "printAreaEnds": "Anche circa {{horizontal}} mm a ogni estremità.",
@@ -714,7 +716,9 @@
     "usersDeleteTemplates": "I suoi modelli",
     "usersDeleteTransfer": "Trasferiscili a me (restano privati)",
     "usersDeleteTemplatesToo": "Eliminali anche",
-    "usersDeleteAction": "Elimina account"
+    "usersDeleteAction": "Elimina account",
+    "guestPrinting": "Consenti di creare e stampare senza accesso",
+    "guestPrintingHint": "Chiunque raggiunga Tapeory può vedere, copiare e stampare i modelli pubblici, compresi quelli precedenti agli account, e crearne di nuovi, anch’essi pubblici. I suoi lavori compaiono nella cronologia come “Guest”. Per la cronologia, le stampanti e le impostazioni serve ancora un account."
   },
   "setup": {
     "title": "Benvenuto in Tapeory",
@@ -772,7 +776,8 @@
     "roleAdmin": "Amministratore",
     "roleUser": "Utente",
     "openBanner": "Chiunque nella tua rete può usare Tapeory. Crea un account amministratore per richiedere l’accesso.",
-    "openBannerAction": "Crea account"
+    "openBannerAction": "Crea account",
+    "guestNeedsAccount": "Per questa pagina serve un account. Accedi per aprirla."
   },
   "desktop": {
     "starting": "Avvio di Tapeory…",

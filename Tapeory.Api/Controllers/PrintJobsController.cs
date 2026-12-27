@@ -1,4 +1,5 @@
 using Tapeory.Api.Auth;
+using Tapeory.Api.Data.Entities;
 using Tapeory.Api.PrintJobs;
 using Tapeory.Api.Storage;
 using Microsoft.AspNetCore.Mvc;
@@ -11,6 +12,7 @@ public sealed class PrintJobsController(PrintJobService printJobs, FileStorageSe
     : ControllerBase
 {
     [HttpPost]
+    [AllowGuests]
     public async Task<IActionResult> CreatePrintJob(
         [FromBody] CreatePrintJobRequest request,
         CancellationToken cancellationToken)
@@ -21,6 +23,7 @@ public sealed class PrintJobsController(PrintJobService printJobs, FileStorageSe
     /// <summary>Stops a job. A waiting job is cancelled at once; one that is printing stops after
     /// the labels already at the printer. Answers with the job as it is now.</summary>
     [HttpPost("{id:int}/cancel")]
+    [AllowGuests]
     public async Task<IActionResult> CancelPrintJob(int id, CancellationToken cancellationToken)
     {
         if (!await printJobs.CancelAsync(id, cancellationToken))
@@ -29,11 +32,12 @@ public sealed class PrintJobsController(PrintJobService printJobs, FileStorageSe
         }
 
         var job = await printJobs.GetByIdAsync(id, cancellationToken);
-        return job is null ? NotFound() : Ok(PrintJobMapper.ToResponse(job));
+        return job is null ? NotFound() : Ok(ResponseFor(job));
     }
 
     /// <summary>Creates a new job with the rows of this one that weren't printed.</summary>
     [HttpPost("{id:int}/reprint-unprinted")]
+    [AllowGuests]
     public async Task<IActionResult> ReprintUnprinted(int id, CancellationToken cancellationToken)
     {
         var result = await printJobs.ReprintUnprintedAsync(id, cancellationToken, Author());
@@ -43,7 +47,13 @@ public sealed class PrintJobsController(PrintJobService printJobs, FileStorageSe
     private PrintAuthor? Author() =>
         AuthClaims.UserId(User) is { } userId
             ? new PrintAuthor(userId, User.FindFirst(AuthClaims.DisplayName)?.Value ?? User.Identity!.Name!)
-            : null;
+            : GuestAccess.IsGuest(User) ? new PrintAuthor(null, GuestAccess.AuthorName) : null;
+
+    private PrintJobResponse ResponseFor(PrintJob job)
+    {
+        var response = PrintJobMapper.ToResponse(job);
+        return GuestAccess.IsGuest(User) ? PrintJobMapper.ForGuest(response) : response;
+    }
 
     private async Task<IActionResult> CreatedAsync(CreatePrintJobResult result, CancellationToken cancellationToken)
     {
@@ -58,9 +68,10 @@ public sealed class PrintJobsController(PrintJobService printJobs, FileStorageSe
                 new Dictionary<string, string[]> { ["items"] = [.. result.Errors] }));
         }
 
-        var job = await printJobs.GetByIdAsync(result.JobId!.Value, cancellationToken);
+        GuestAccess.RememberJob(HttpContext, result.JobId!.Value);
+        var job = await printJobs.GetByIdAsync(result.JobId.Value, cancellationToken);
 
-        return CreatedAtAction(nameof(GetPrintJob), new { id = job!.Id }, PrintJobMapper.ToResponse(job));
+        return CreatedAtAction(nameof(GetPrintJob), new { id = job!.Id }, ResponseFor(job));
     }
 
     [HttpGet]
@@ -71,10 +82,11 @@ public sealed class PrintJobsController(PrintJobService printJobs, FileStorageSe
     }
 
     [HttpGet("{id:int}")]
+    [AllowGuests]
     public async Task<IActionResult> GetPrintJob(int id, CancellationToken cancellationToken)
     {
         var job = await printJobs.GetByIdAsync(id, cancellationToken);
-        return job is null ? NotFound() : Ok(PrintJobMapper.ToResponse(job));
+        return job is null ? NotFound() : Ok(ResponseFor(job));
     }
 
     /// <summary>Removes the job from the print history. It keeps counting in the statistics.</summary>
@@ -97,6 +109,7 @@ public sealed class PrintJobsController(PrintJobService printJobs, FileStorageSe
         Ok(await printJobs.DeleteAllAsync(cancellationToken));
 
     [HttpGet("items/{itemId:int}/preview")]
+    [AllowGuests]
     public async Task<IActionResult> GetItemPreview(int itemId, CancellationToken cancellationToken)
     {
         var rendered = await printJobs.GetItemPreviewFileAsync(itemId, cancellationToken);

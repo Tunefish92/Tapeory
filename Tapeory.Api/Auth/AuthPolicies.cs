@@ -16,6 +16,8 @@ public static class AuthPolicies
 /// Who may call an endpoint. While no account exists, <see cref="OpenWithoutAccounts"/> lets
 /// everyone in. Otherwise it takes a signed-in account that has chosen its own password (an
 /// account on a temporary password can only change it), and an admin for <see cref="AdminOnly"/>.
+/// Guests get into the endpoints marked with <see cref="AllowGuestsAttribute"/> if an administrator
+/// allows it.
 /// </summary>
 public sealed record SignedInRequirement(bool OpenWithoutAccounts, bool AdminOnly) : IAuthorizationRequirement;
 
@@ -36,9 +38,16 @@ public sealed class SignedInHandler(UserDirectory users, IHttpContextAccessor ht
 
         var user = context.User;
 
-        if (user.Identity?.IsAuthenticated == true
-            && !AuthClaims.MustChange(user)
-            && (!requirement.AdminOnly || user.IsInRole(nameof(UserRole.Admin))))
+        if (user.Identity?.IsAuthenticated == true)
+        {
+            if (!AuthClaims.MustChange(user) && (!requirement.AdminOnly || user.IsInRole(nameof(UserRole.Admin))))
+            {
+                context.Succeed(requirement);
+            }
+        }
+        else if (!requirement.AdminOnly
+            && http.HttpContext is { } request
+            && await GuestAccess.IsAllowedAsync(request, cancellationToken))
         {
             context.Succeed(requirement);
         }

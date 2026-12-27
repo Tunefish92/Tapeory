@@ -44,9 +44,10 @@ const canEdit = (template: TemplateSummaryResponse) => template.canEdit !== fals
 /** Private or public, and whose it is (only once there are accounts). */
 function AccessBadge({ template }: { template: TemplateSummaryResponse }) {
   const { t } = useTranslation();
-  const { hasUsers } = useAuth();
+  const { hasUsers, isGuest } = useAuth();
 
-  if (!hasUsers) return null;
+  // Guests only see public templates.
+  if (!hasUsers || isGuest) return null;
 
   const owner = template.isMine
     ? null
@@ -295,6 +296,7 @@ interface TemplateCardProps {
 
 function TemplateCard({ template, index, onChangeGroup, deleting, onDelete, duplicating, onDuplicate }: TemplateCardProps) {
   const { t, i18n } = useTranslation();
+  const { isGuest } = useAuth();
 
   return (
     <article className="template-card" style={{ animationDelay: `${Math.min(index, 11) * 50}ms` }}>
@@ -333,7 +335,7 @@ function TemplateCard({ template, index, onChangeGroup, deleting, onDelete, dupl
           <div className="template-card__actions">
             {canEdit(template) && <DeleteTemplateButton template={template} deleting={deleting} onDelete={onDelete} />}
             <DuplicateTemplateButton template={template} duplicating={duplicating} onDuplicate={onDuplicate} />
-            <DownloadTemplateLink template={template} />
+            {!isGuest && <DownloadTemplateLink template={template} />}
             {canEdit(template) && (
               <Link className="btn btn-sm" to={`/templates/${template.id}/edit`}>
                 {t("common.edit")}
@@ -359,6 +361,7 @@ interface GroupSectionHeaderProps {
 
 function GroupSectionHeader({ group, count, onRename }: GroupSectionHeaderProps) {
   const { t } = useTranslation();
+  const { isGuest } = useAuth();
   const [renaming, setRenaming] = useState(false);
   const [value, setValue] = useState(group?.name ?? "");
   const [saving, setSaving] = useState(false);
@@ -408,7 +411,7 @@ function GroupSectionHeader({ group, count, onRename }: GroupSectionHeaderProps)
       {group ? <span className="group-dot" style={hueStyle(group.name)} /> : <span className="group-dot group-dot--none" />}
       <h3>{group ? group.name : t("templates.ungrouped")}</h3>
       <span className="group-section__count">{count}</span>
-      {group && (
+      {group && !isGuest && (
         <button
           type="button"
           className="group-section__rename"
@@ -477,6 +480,7 @@ function TemplatesTable({
   onDuplicate,
 }: TemplatesTableProps) {
   const { t, i18n } = useTranslation();
+  const { isGuest } = useAuth();
   const rows = useMemo(
     () => (sort ? sortTemplates(templates, sort.key, sort.direction, i18n.language) : templates),
     [templates, sort, i18n.language],
@@ -496,15 +500,15 @@ function TemplatesTable({
     >
       {rows.map((template) => {
         const imported = !!template.sourceLbxUrl;
-        const editUrl = `/templates/${template.id}/edit`;
+        const url = `/templates/${template.id}/edit`;
         const height = numberFormat.format(template.heightMm);
         return (
-          <DataGridRow key={template.id} href={editUrl}>
+          <DataGridRow key={template.id} href={url}>
             <td className="data-grid__primary data-grid__col--name">
               <span className="data-grid__name">
                 <RowThumb template={template} />
                 <span className="data-grid__title">
-                  <Link to={editUrl}>{template.name}</Link>
+                  <Link to={url}>{template.name}</Link>
                   <span className="data-grid__subtitle">
                     {template.description || t("templates.versionShort", { version: template.currentVersionNumber })}
                   </span>
@@ -555,7 +559,7 @@ function TemplatesTable({
                 </Link>
                 {canEdit(template) && (
                   <Link
-                    to={editUrl}
+                    to={url}
                     className="icon-link"
                     aria-label={`${t("common.edit")}: ${template.name}`}
                     title={t("common.edit")}
@@ -568,7 +572,7 @@ function TemplatesTable({
                   duplicating={duplicatingId === template.id}
                   onDuplicate={onDuplicate}
                 />
-                <DownloadTemplateLink template={template} />
+                {!isGuest && <DownloadTemplateLink template={template} />}
                 {canEdit(template) && (
                   <DeleteTemplateButton template={template} deleting={deletingId === template.id} onDelete={onDelete} />
                 )}
@@ -598,9 +602,10 @@ export function TemplatesListPage() {
   const query = searchParams.get("q") ?? "";
   const groupFilter = searchParams.get("group") ?? "";
   const [tableSort, setSort] = useUrlSort(isSortKey);
-  const { hasUsers } = useAuth();
+  const { hasUsers, isGuest } = useAuth();
+  const canFilterByOwner = hasUsers && !isGuest;
   const showParam = searchParams.get("show") ?? "";
-  const ownership: OwnershipFilter = hasUsers && (showParam === "mine" || showParam === "public") ? showParam : "";
+  const ownership: OwnershipFilter = canFilterByOwner && (showParam === "mine" || showParam === "public") ? showParam : "";
 
   // Mine / public narrows everything below it, groups and their counts included.
   const ownedTemplates = useMemo(
@@ -798,28 +803,32 @@ export function TemplatesListPage() {
               {t("templates.viewList")}
             </button>
           </div>
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            disabled={importing}
-            title={t("templates.importHint")}
-          >
-            {importing ? t("templates.importing") : t("templates.import")}
-          </button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".tapeory,.lbx,.json"
-            data-testid="template-file-input"
-            hidden
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) {
-                void handleImportFile(file);
-              }
-              e.target.value = "";
-            }}
-          />
+          {!isGuest && (
+            <>
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={importing}
+                title={t("templates.importHint")}
+              >
+                {importing ? t("templates.importing") : t("templates.import")}
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".tapeory,.lbx,.json"
+                data-testid="template-file-input"
+                hidden
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) {
+                    void handleImportFile(file);
+                  }
+                  e.target.value = "";
+                }}
+              />
+            </>
+          )}
           <Link className="btn btn-primary" to="/templates/new">
             {t("templates.newTemplate")}
           </Link>
@@ -869,7 +878,7 @@ export function TemplatesListPage() {
         </div>
       )}
 
-      {hasUsers && templates && templates.length > 0 && (
+      {canFilterByOwner && templates && templates.length > 0 && (
         <div className="view-toggle template-ownership" role="group" aria-label={t("templates.ownershipLabel")}>
           {OWNERSHIP_FILTERS.map((filter) => (
             <button

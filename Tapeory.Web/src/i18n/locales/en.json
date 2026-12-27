@@ -280,6 +280,8 @@
     "visibility": "Visibility",
     "readOnlyOwned": "This is {{name}}'s template. You can print it or make your own copy; only {{name}} or an administrator can change it.",
     "readOnlyShared": "This shared template can only be changed by an administrator. You can print it or make your own copy.",
+    "readOnlyForGuests": "Someone else made this template. You can print it, or make your own copy and change that.",
+    "guestHint": "Everyone can see and print what you save here. You can change it later in this browser, for 30 days after you last saved it.",
     "duplicateToEdit": "Duplicate to edit",
     "printArea": "Dashed line: what can be printed on this tape. About {{vertical}} mm at the top and at the bottom stay blank.",
     "printAreaEnds": "About {{horizontal}} mm at each end too.",
@@ -700,7 +702,9 @@
     "usersDeleteTemplates": "Their templates",
     "usersDeleteTransfer": "Transfer them to me (they stay private)",
     "usersDeleteTemplatesToo": "Delete them too",
-    "usersDeleteAction": "Delete account"
+    "usersDeleteAction": "Delete account",
+    "guestPrinting": "Allow designing and printing without signing in",
+    "guestPrintingHint": "Anyone who can reach Tapeory can then see, copy and print public templates, including those from before accounts existed, and make new ones, which are public too. Their jobs appear in the print history as “Guest”. The print history, printers and settings still need an account."
   },
   "setup": {
     "title": "Welcome to Tapeory",
@@ -758,7 +762,8 @@
     "roleAdmin": "Administrator",
     "roleUser": "User",
     "openBanner": "Anyone on your network can use Tapeory. Create an administrator account to require signing in.",
-    "openBannerAction": "Create account"
+    "openBannerAction": "Create account",
+    "guestNeedsAccount": "This page needs an account. Sign in to open it."
   },
   "desktop": {
     "starting": "Starting Tapeory…",

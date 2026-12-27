@@ -1,8 +1,10 @@
+using Tapeory.Api.Auth;
 using Tapeory.Api.Import;
 using Tapeory.Api.PrintData;
 using Tapeory.Api.Rendering;
 using Tapeory.Api.Storage;
 using Tapeory.Api.Templates;
+using Tapeory.Api.Uploads;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Tapeory.Api.Controllers;
@@ -15,7 +17,8 @@ public sealed class TemplatesController(
     LbxImportService lbxImportService,
     FileStorageService fileStorage,
     LabelRenderer labelRenderer,
-    UploadedFileImageResolver imageResolver) : ControllerBase
+    UploadedFileImageResolver imageResolver,
+    ImageAccess imageAccess) : ControllerBase
 {
     private const long MaxLbxSizeBytes = 20 * 1024 * 1024; // 20 MB
 
@@ -24,6 +27,7 @@ public sealed class TemplatesController(
     private const int MaxNameLength = 200;
 
     [HttpGet]
+    [AllowGuests]
     public async Task<IActionResult> GetTemplates(
         [FromQuery] string? search,
         [FromQuery] string? category,
@@ -35,6 +39,7 @@ public sealed class TemplatesController(
     }
 
     [HttpGet("{id:int}")]
+    [AllowGuests]
     public async Task<IActionResult> GetTemplate(int id, CancellationToken cancellationToken)
     {
         var template = await templates.GetByIdAsync(id, cancellationToken);
@@ -42,6 +47,7 @@ public sealed class TemplatesController(
     }
 
     [HttpPost]
+    [AllowGuests]
     public async Task<IActionResult> CreateTemplate(
         [FromBody] CreateTemplateRequest request,
         CancellationToken cancellationToken)
@@ -60,12 +66,19 @@ public sealed class TemplatesController(
             return Problem(validationError, statusCode: StatusCodes.Status400BadRequest);
         }
 
+        if (await imageAccess.CheckGuestDesignAsync(User, request.WidthMm, request.HeightMm, request.EditorJson, cancellationToken) is { } imageError)
+        {
+            return Problem(imageError, statusCode: StatusCodes.Status400BadRequest);
+        }
+
         var template = await templates.CreateAsync(request, cancellationToken);
+        GuestAccess.RememberTemplate(HttpContext, template.Id);
 
         return CreatedAtAction(nameof(GetTemplate), new { id = template.Id }, TemplateMapper.ToDetail(template, templates.Access));
     }
 
     [HttpPost("{id:int}/duplicate")]
+    [AllowGuests]
     public async Task<IActionResult> DuplicateTemplate(
         int id,
         [FromBody] DuplicateTemplateRequest? request,
@@ -88,9 +101,13 @@ public sealed class TemplatesController(
 
         var copy = await templates.DuplicateAsync(id, name, cancellationToken);
 
-        return copy is null
-            ? NotFound()
-            : CreatedAtAction(nameof(GetTemplate), new { id = copy.Id }, TemplateMapper.ToSummary(copy, templates.Access));
+        if (copy is null)
+        {
+            return NotFound();
+        }
+
+        GuestAccess.RememberTemplate(HttpContext, copy.Id);
+        return CreatedAtAction(nameof(GetTemplate), new { id = copy.Id }, TemplateMapper.ToSummary(copy, templates.Access));
     }
 
     /// <summary>"Name (copy)", shortening the name so the result still fits.</summary>
@@ -122,6 +139,7 @@ public sealed class TemplatesController(
     }
 
     [HttpPut("{id:int}")]
+    [AllowGuests]
     public async Task<IActionResult> UpdateTemplate(
         int id,
         [FromBody] UpdateTemplateMetadataRequest request,
@@ -153,6 +171,7 @@ public sealed class TemplatesController(
     /// <summary>Removes the template from everywhere except print history and statistics — see
     /// Template.DeletedAt.</summary>
     [HttpDelete("{id:int}")]
+    [AllowGuests]
     public async Task<IActionResult> DeleteTemplate(int id, CancellationToken cancellationToken) =>
         await DenyEditAsync(id, cancellationToken) ?? (await templates.DeleteAsync(id, cancellationToken) ? NoContent() : NotFound());
 
@@ -181,6 +200,7 @@ public sealed class TemplatesController(
     }
 
     [HttpPost("{id:int}/versions")]
+    [AllowGuests]
     public async Task<IActionResult> CreateVersion(
         int id,
         [FromBody] CreateTemplateVersionRequest request,
@@ -198,7 +218,13 @@ public sealed class TemplatesController(
             return denied;
         }
 
+        if (await imageAccess.CheckGuestDesignAsync(User, request.WidthMm, request.HeightMm, request.EditorJson, cancellationToken) is { } imageError)
+        {
+            return Problem(imageError, statusCode: StatusCodes.Status400BadRequest);
+        }
+
         var version = await templates.AddVersionAsync(id, request, cancellationToken);
+        GuestAccess.RememberTemplate(HttpContext, id);
 
         return version is null ? NotFound() : Ok(TemplateMapper.ToVersionResponse(version));
     }
@@ -327,6 +353,7 @@ public sealed class TemplatesController(
     }
 
     [HttpPost("{id:int}/preview")]
+    [AllowGuests]
     public async Task<IActionResult> PreviewTemplate(
         int id,
         [FromBody] PreviewRequest? request,
@@ -362,6 +389,7 @@ public sealed class TemplatesController(
     /// <summary>Checks rows of field values before a bulk print, a chunk at a time, so the
     /// caller can show how far the check is.</summary>
     [HttpPost("{id:int}/check-rows")]
+    [AllowGuests]
     public async Task<IActionResult> CheckRows(int id, [FromBody] CheckRowsRequest? request, CancellationToken cancellationToken)
     {
         var template = await templates.GetByIdAsync(id, cancellationToken);
@@ -394,6 +422,7 @@ public sealed class TemplatesController(
     /// it can be an &lt;img src&gt;: the browser lazy-loads and caches it. Callers append
     /// ?v={currentVersionNumber}, which changes on every save, so a long cache lifetime is safe.</summary>
     [HttpGet("{id:int}/thumbnail")]
+    [AllowGuests]
     public async Task<IActionResult> GetThumbnail(int id, CancellationToken cancellationToken)
     {
         var template = await templates.GetByIdAsync(id, cancellationToken);

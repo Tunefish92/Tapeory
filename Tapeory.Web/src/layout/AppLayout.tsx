@@ -19,8 +19,8 @@ const NAV_ITEMS = [
 export function AppLayout({ children }: PropsWithChildren) {
   const { t } = useTranslation();
   const [navOpen, setNavOpen] = useState(false);
-  const { canAdminister } = useAuth();
-  const navItems = NAV_ITEMS.filter((item) => canAdminister || !item.adminOnly);
+  const { canAdminister, isGuest } = useAuth();
+  const navItems = NAV_ITEMS.filter((item) => (isGuest ? item.key === "templates" : canAdminister || !item.adminOnly));
 
   return (
     <div className="app-shell">
@@ -63,7 +63,7 @@ export function AppLayout({ children }: PropsWithChildren) {
         {children}
       </main>
       <Footer />
-      <UpdatedDialog />
+      {!isGuest && <UpdatedDialog />}
     </div>
   );
 }
