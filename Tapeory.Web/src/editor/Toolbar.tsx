@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { MAX_ZOOM, MIN_ZOOM, ZOOM_STEP } from "./constants";
+import { ZOOM_STEP } from "./constants";
+import { clampZoom } from "./zoom";
 import type { LabelObjectType } from "./types";
 
 interface ToolbarProps {
@@ -43,8 +44,6 @@ export function Toolbar({
 }: ToolbarProps) {
   const { t } = useTranslation();
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const clampZoom = (value: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, value));
 
   return (
     <div className="editor-toolbar" role="toolbar" aria-label="Editor tools">

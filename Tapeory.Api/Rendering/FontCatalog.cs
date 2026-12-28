@@ -2,9 +2,6 @@ using SkiaSharp;
 
 namespace Tapeory.Api.Rendering;
 
-/// <summary>A font file as stored on the server, ready to hand to the browser.</summary>
-public sealed record FontFile(byte[] Data, string ContentType);
-
 /// <summary>
 /// The font families the label renderer can actually draw with: the fonts bundled with Tapeory
 /// (see BundledFonts) plus everything installed on the server, as long as it has real Latin
@@ -66,22 +63,7 @@ public sealed class FontCatalog
             return null;
         }
 
-        using var stream = typeface.OpenStream(out _);
-        if (stream is null)
-        {
-            return null;
-        }
-
-        using var buffer = new MemoryStream();
-        var chunk = new byte[81920];
-        int read;
-        while ((read = stream.Read(chunk, chunk.Length)) > 0)
-        {
-            buffer.Write(chunk, 0, read);
-        }
-
-        var data = buffer.ToArray();
-        return data.Length == 0 ? null : new FontFile(data, DetectContentType(data));
+        return FontFile.Of(typeface);
     }
 
     public static string DetectContentType(ReadOnlySpan<byte> data)

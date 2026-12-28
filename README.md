@@ -230,7 +230,9 @@ Inter, IBM Plex Sans and Serif, Roboto Slab, Bebas Neue, League Spartan, Quicksa
 Fira Code, each Regular and Bold), so they work the same in Docker and in a local run. The image
 also includes the Liberation fonts (same letter widths as Arial, Times New Roman and Courier New)
 and DejaVu. Beyond these, the editor and the renderer can use only fonts installed in the
-container. To add more, build your own image on top of this one:
+container. Characters a label's font lacks are taken from another of these fonts, in the editor and
+in print alike; if none has them, for example Chinese in the plain image, both show a box. To add
+more fonts, build your own image on top of this one:
 
 ```dockerfile
 FROM ghcr.io/tunefish92/tapeory:latest
