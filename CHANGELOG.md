@@ -14,6 +14,11 @@ versions may include breaking changes.
   screen, two fingers zoom it, and swiping across the label scrolls the page: only the selected
   element moves with the finger, so tap it first.
 
+### Fixed
+- On Windows, text in Roboto, Montserrat and Quicksand printed lower than the editor shows it, by
+  0.6 to 0.8 mm at 36 pt. The renderer now reads the font's height from its file, so labels come
+  out the same on every system.
+
 ## [0.7.1] - 2026-12-28
 
 ### Fixed

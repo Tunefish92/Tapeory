@@ -49,6 +49,10 @@ public sealed class TapeoryWebApplicationFactory : WebApplicationFactory<Program
             await _mysql.DisposeAsync();
         }
 
+        // Windows doesn't delete files that are still open, such as the SQLite database.
+        await base.DisposeAsync();
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+
         if (Directory.Exists(_storagePath))
         {
             Directory.Delete(_storagePath, recursive: true);

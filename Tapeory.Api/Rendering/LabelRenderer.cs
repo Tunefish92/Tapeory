@@ -318,10 +318,8 @@ public sealed class LabelRenderer
     /// </summary>
     private static float BaselineInLine(SKFont font, float lineHeight)
     {
-        var metrics = font.Metrics;
-        var ascent = -metrics.Ascent;
-        var descent = metrics.Descent;
-        return (ascent - descent) / 2f + lineHeight / 2f;
+        var (ascent, descent) = FontHeights.Of(font.Typeface);
+        return (ascent - descent) * font.Size / 2f + lineHeight / 2f;
     }
 
     private static void DrawRect(SKCanvas canvas, RenderableRect rect)
