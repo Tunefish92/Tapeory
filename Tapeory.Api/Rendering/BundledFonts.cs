@@ -10,7 +10,7 @@ namespace Tapeory.Api.Rendering;
 /// </summary>
 public static class BundledFonts
 {
-    private sealed record Face(SKData Data, string ContentType);
+    private sealed record Face(SKData Data, string ContentType, bool IsBold);
 
     private sealed record Family(Face? Regular, Face? Bold);
 
@@ -27,7 +27,7 @@ public static class BundledFonts
 
     /// <summary>The raw file for the family, as the browser editor downloads it.</summary>
     public static FontFile? File(string family, bool bold) =>
-        FaceFor(family, bold) is { } face ? new FontFile(face.Data.ToArray(), face.ContentType) : null;
+        FaceFor(family, bold) is { } face ? new FontFile(face.Data.ToArray(), face.ContentType, face.IsBold) : null;
 
     private static Face? FaceFor(string family, bool bold) =>
         Families.Value.TryGetValue(family, out var faces) ? (bold ? faces.Bold ?? faces.Regular : faces.Regular ?? faces.Bold) : null;
@@ -58,9 +58,10 @@ public static class BundledFonts
                 continue;
             }
 
-            var face = new Face(data, FontCatalog.DetectContentType(bytes));
+            var isBold = typeface.FontWeight >= (int)SKFontStyleWeight.SemiBold;
+            var face = new Face(data, FontCatalog.DetectContentType(bytes), isBold);
             var existing = families.GetValueOrDefault(typeface.FamilyName) ?? new Family(null, null);
-            families[typeface.FamilyName] = typeface.FontWeight >= (int)SKFontStyleWeight.SemiBold
+            families[typeface.FamilyName] = isBold
                 ? existing with { Bold = existing.Bold ?? face }
                 : existing with { Regular = existing.Regular ?? face };
         }

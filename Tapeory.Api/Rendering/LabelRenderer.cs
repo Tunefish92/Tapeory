@@ -90,7 +90,7 @@ public sealed class LabelRenderer
     public const float SmallestReadablePt = 4f;
 
     /// <summary>
-    /// Fields whose value doesn't sit well in its box: one message per field. Checked with the
+    /// Fields whose value doesn't sit well in its box or can't be printed in full: one message per field. Checked with the
     /// fonts and the fitting the label is drawn with.
     /// </summary>
     public List<string> TextWarnings(RenderableDocument document, IReadOnlyDictionary<string, string> fieldValues)
@@ -107,18 +107,19 @@ public sealed class LabelRenderer
                 continue;
             }
 
-            using var typeface = FontResolver.Typeface(field.FontFamily, field.FontWeight == "bold");
-            const float referenceSize = 10f;
-            using var font = CreateFont(typeface, referenceSize);
-            float Measure(string line, float size) => font.MeasureText(line) * size / referenceSize;
+            using var font = new LabelFont(field.FontFamily, field.FontWeight == "bold");
 
-            var fitted = TextFitter.Fit(text, (float)field.Width, (float)field.Height, fontSizeMm, field.Fit, Measure);
-            var widest = fitted.Lines.Max(line => Measure(line, fitted.FontSize));
+            var fitted = TextFitter.Fit(text, (float)field.Width, (float)field.Height, fontSizeMm, field.Fit, font.Measure);
+            var widest = fitted.Lines.Max(line => font.Measure(line, fitted.FontSize));
             var tall = fitted.Lines.Count * fitted.FontSize * TextFitter.LineHeightFactor;
 
             string? warning = null;
 
-            if (field.Fit == TextFitMode.None)
+            if (font.Check(text).Missing is { Length: > 0 } missing)
+            {
+                warning = $"has characters no font on the server can print, so they come out as boxes: {missing}";
+            }
+            else if (field.Fit == TextFitMode.None)
             {
                 // Nothing holds the text back, so it only matters when it leaves the label.
                 var (left, right) = field.Align switch
@@ -209,19 +210,6 @@ public sealed class LabelRenderer
         }
     }
 
-    /// <summary>
-    /// Sizes are in millimetres on a canvas scaled up to the output resolution, so a font is often
-    /// only a few units tall. Hinting would snap each glyph's advance to whole units at that size,
-    /// and the scale-up turns the rounding into visibly uneven letter spacing; unhinted, linear
-    /// metrics keep the spacing true at any size.
-    /// </summary>
-    private static SKFont CreateFont(SKTypeface typeface, float size) => new(typeface, size)
-    {
-        Hinting = SKFontHinting.None,
-        Subpixel = true,
-        LinearMetrics = true
-    };
-
     private static void DrawText(
         SKCanvas canvas,
         string text,
@@ -247,18 +235,10 @@ public sealed class LabelRenderer
             return;
         }
 
-        using var typeface = FontResolver.Typeface(fontFamily, fontWeight == "bold");
-
-        // Measure at a fixed reference size and scale: glyph advances are linear in the size,
-        // and it saves allocating a font per candidate size while fitting.
-        const float referenceSize = 10f;
-        using var measuringFont = CreateFont(typeface, referenceSize);
-        var fitted = TextFitter.Fit(
-            text, (float)widthMm, (float)heightMm, fontSizeMm, fit,
-            (line, size) => measuringFont.MeasureText(line) * size / referenceSize);
+        using var labelFont = new LabelFont(fontFamily, fontWeight == "bold");
+        var fitted = TextFitter.Fit(text, (float)widthMm, (float)heightMm, fontSizeMm, fit, labelFont.Measure);
 
         fontSizeMm = fitted.FontSize;
-        using var font = CreateFont(typeface, fontSizeMm);
 
         if (fit != TextFitMode.None && widthMm > 0 && heightMm > 0)
         {
@@ -290,11 +270,13 @@ public sealed class LabelRenderer
         var lineHeight = fontSizeMm * TextFitter.LineHeightFactor;
         var lines = fitted.Lines;
 
+        // Substitutes for missing characters stand on the same baseline, as in the browser.
+        using var font = LabelFont.Create(labelFont.Typeface, fontSizeMm);
         var firstBaseline = BaselineInLine(font, lineHeight) + TopOfText(verticalAlign, (float)heightMm, lines.Count * lineHeight);
 
         for (var i = 0; i < lines.Count; i++)
         {
-            canvas.DrawText(lines[i], originX, lineHeight * i + firstBaseline, textAlign, font, paint);
+            labelFont.Draw(canvas, lines[i], originX, lineHeight * i + firstBaseline, fontSizeMm, textAlign, paint);
         }
     }
 
@@ -470,7 +452,7 @@ public sealed class LabelRenderer
     {
         using var typeface = FontResolver.Typeface("Arial", bold: false);
         var fontSize = height * BarcodeLayout.TextSizeRatio;
-        using var font = CreateFont(typeface, fontSize);
+        using var font = LabelFont.Create(typeface, fontSize);
         var measured = font.MeasureText(text);
 
         if (measured > width && measured > 0)

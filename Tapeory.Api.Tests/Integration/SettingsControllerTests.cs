@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Tapeory.Api.Controllers;
 using Tapeory.Api.Settings;
 using Tapeory.Api.Updates;
 
@@ -108,5 +109,24 @@ public sealed class FontsControllerTests(TapeoryWebApplicationFactory factory)
         var response = await _client.GetAsync("/api/fonts/file?family=Definitely%20Not%20Installed%207f3a");
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Substitutes_NamesTheFontsForCharactersTheFamilyLacks_AndServesThem()
+    {
+        var character = Unit.SubstituteFontsTests.LackingCharacter();
+
+        var response = await _client.PostAsJsonAsync(
+            "/api/fonts/substitutes", new { family = "Bebas Neue", weight = "normal", text = $"A{character}\U0010FFFD" });
+        var body = await response.Content.ReadFromJsonAsync<SubstitutesResponse>();
+
+        var font = Assert.Single(body!.Fonts);
+        Assert.Equal(character, font.Characters);
+        Assert.Equal("\U0010FFFD", body.Missing);
+
+        var file = await _client.GetAsync($"/api/fonts/substitutes/{font.Id}");
+        Assert.Equal(HttpStatusCode.OK, file.StatusCode);
+        Assert.StartsWith("font/", file.Content.Headers.ContentType?.MediaType);
+        Assert.Equal(HttpStatusCode.NotFound, (await _client.GetAsync("/api/fonts/substitutes/unknown")).StatusCode);
     }
 }
