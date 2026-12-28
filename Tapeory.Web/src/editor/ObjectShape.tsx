@@ -14,6 +14,8 @@ interface ObjectShapeProps {
   /** In preview mode, dynamic fields render their sample/default value instead of the
    * {{fieldName}} placeholder. */
   previewMode: boolean;
+  /** Whether a drag that starts on the object moves it. If not, a finger scrolls the page. */
+  movable: boolean;
   onSelect: () => void;
   onChange: (changes: LabelObjectPatch) => void;
   registerNode: (node: Konva.Node | null) => void;
@@ -102,6 +104,7 @@ type CommonShapeProps = {
   y: number;
   rotation: number;
   draggable: boolean;
+  preventDefault: boolean;
   onClick: () => void;
   onTap: () => void;
   ref: (node: Konva.Node | null) => void;
@@ -167,6 +170,7 @@ function TextShape({
 export function ObjectShape({
   object,
   previewMode,
+  movable,
   onSelect,
   onChange,
   registerNode,
@@ -186,7 +190,8 @@ export function ObjectShape({
     // Locking prevents dragging (and, via LabelCanvas's showTransformer check, resizing) but
     // must not block pointer events entirely — otherwise a locked object could never be
     // clicked again to select and unlock it.
-    draggable: !object.locked,
+    draggable: movable && !object.locked,
+    preventDefault: movable,
     onClick: onSelect,
     onTap: onSelect,
     ref: registerNode,
@@ -240,7 +245,8 @@ export function ObjectShape({
       return (
         <BarcodeShape
           object={object}
-          draggable={!object.locked}
+          draggable={movable && !object.locked}
+          preventDefault={movable}
           onSelect={onSelect}
           onChange={onChange}
           registerNode={registerNode}

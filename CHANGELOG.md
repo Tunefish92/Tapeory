@@ -8,7 +8,16 @@ versions may include breaking changes.
 
 ## [Unreleased]
 
+### Changed
+- Web app, on phones and tablets: fields, buttons and checkboxes are large enough for a finger, and
+  iPhones no longer zoom in on a tapped field. The editor opens a label at a size that fits the
+  screen, two fingers zoom it, and swiping across the label scrolls the page: only the selected
+  element moves with the finger, so tap it first.
+
 ### Fixed
+- On Windows, text in Roboto, Montserrat and Quicksand printed lower than the editor shows it, by
+  0.6 to 0.8 mm at 36 pt. The renderer now reads the font's height from its file, so labels come
+  out the same on every system.
 - Characters the chosen font lacks, such as Chinese in Roboto, printed as empty boxes although the
   editor showed them. They now print in another font installed on the server that has them, and the
   editor loads that same font instead of one from your computer. The same goes for a label whose
