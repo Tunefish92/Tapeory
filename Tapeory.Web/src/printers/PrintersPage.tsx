@@ -14,11 +14,13 @@ import {
   type PrinterRequest,
   type PrinterResponse,
   type PrinterModelResponse,
+  type NetworkPrinterInfo,
   type UsbPrinterInfo,
 } from "../api/printers";
 import { NumberInput } from "../components/NumberInput";
 import { useNotifications } from "../notifications/NotificationsContext";
 import { useAuth } from "../auth/AuthContext";
+import { NetworkPrinterSearch } from "./NetworkPrinterSearch";
 import "./printers.css";
 
 const EMPTY_FORM: PrinterRequest = {
@@ -334,6 +336,25 @@ export function PrintersPage() {
     });
   }
 
+  const otherPrinters = (printers ?? []).filter((printer) => printer.id !== editingId);
+
+  // A name already entered stays. Otherwise the printer gets its own, with its network name behind
+  // it if another printer (of the same model, most likely) has that one.
+  function handleChooseFound(found: NetworkPrinterInfo) {
+    const taken = otherPrinters.some((printer) => printer.name === found.name);
+    const suggested = taken ? `${found.name} (${found.hostName ?? found.address})` : found.name;
+
+    setCustomModel(false);
+    setForm((prev) => ({
+      ...prev,
+      name: prev.name.trim() ? prev.name : suggested,
+      model: found.model,
+      connectionType: "IpAddress",
+      address: found.address,
+      port: found.port,
+    }));
+  }
+
   return (
     <section className="page-enter">
       <div className="page-header">
@@ -448,6 +469,14 @@ export function PrintersPage() {
                     placeholder={form.connectionType === "IpAddress" ? "192.168.1.50" : "printer.local"}
                   />
                 </label>
+              )}
+
+              {isIpOrHostname && (
+                <NetworkPrinterSearch
+                  printers={otherPrinters}
+                  chosenAddress={form.address?.trim() ?? ""}
+                  onChoose={handleChooseFound}
+                />
               )}
 
               {isPrintServer && (

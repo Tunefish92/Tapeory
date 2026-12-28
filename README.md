@@ -318,6 +318,10 @@ into (see below) or through a CUPS server.
 - **Directly over the network** (connection type IP address or hostname): Tapeory sends the job
   to the printer's raw port, usually 9100, and follows it over SNMP until the printer's label
   counter confirms it printed. Give the printer a fixed IP address (a DHCP reservation).
+  **Find printers on the network** (web app) lists the label printers that answer over Bonjour
+  (mDNS) and fills in the one you choose. They have to be in the same network as the Tapeory
+  server, not behind a router. In a Docker container the search only works with the host's network
+  (`--network host`, on Linux); without it, enter the address yourself.
 - **Through a CUPS print server** (connection type print server): enter the server's address,
   port 631, and the queue name, as in `http://<server>:631/printers/<queue>`. Tapeory sends the
   job to that queue over IPP as raw data, so the queue's driver passes it through unchanged. In

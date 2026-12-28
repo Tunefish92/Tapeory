@@ -6,6 +6,7 @@ using Tapeory.Api.Import;
 using Tapeory.Api.PrintJobs;
 using Tapeory.Api.Printers;
 using Tapeory.Api.Printing;
+using Tapeory.Api.Printing.Network;
 using Tapeory.Api.Printing.Usb;
 using Tapeory.Api.Rendering;
 using Tapeory.Api.Settings;
@@ -84,6 +85,8 @@ public static class TapeoryApp
         builder.Services.AddSingleton<IPrinterStatusReader, SnmpPrinterStatusReader>();
         builder.Services.AddSingleton(new IppClient(new HttpClient { Timeout = TimeSpan.FromSeconds(30) }));
         builder.Services.AddSingleton(_ => IUsbPrinterPort.ForThisSystem());
+        builder.Services.AddSingleton<INetworkPrinterSearch>(services =>
+            new MdnsPrinterSearch(services.GetRequiredService<ILogger<MdnsPrinterSearch>>()));
         builder.Services.AddSingleton<BrotherPrinterDriver>();
         builder.Services.AddSingleton<DatabaseConfigStore>();
         builder.Services.AddSingleton<DatabaseSetupService>();

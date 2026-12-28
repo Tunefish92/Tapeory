@@ -163,6 +163,82 @@ describe("PrintersPage", () => {
     expect(screen.getByLabelText("Port")).toBeInTheDocument();
   });
 
+  describe("searching the network", () => {
+    const found = [
+      { name: "Brother PT-P750W", model: "PT-P750W", address: "192.168.1.60", port: 9100, hostName: "CABLES" },
+      { name: "Brother PT-P950NW", model: "PT-P950NW", address: "192.168.1.61", port: 9101, hostName: null },
+    ];
+
+    async function openForm(saved: unknown[], answer: Response) {
+      vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.endsWith("/printers/network")) return answer;
+        if (url.endsWith("/printers/models")) {
+          return jsonResponse(found.map(({ model }) => ({ name: model, network: true, dpi: 180 })));
+        }
+        return jsonResponse(url.endsWith("/api/printers") ? saved : []);
+      }));
+      renderPage();
+      fireEvent.click(await screen.findByRole("button", { name: "Add Printer" }));
+      await screen.findByRole("option", { name: "PT-P950NW" });
+      fireEvent.click(screen.getByRole("button", { name: "Find printers on the network" }));
+      expect(screen.getByRole("button", { name: /searching the network/i })).toBeDisabled();
+    }
+
+    it("fills in the form with the printer chosen", async () => {
+      await openForm([], jsonResponse(found));
+
+      fireEvent.click(await screen.findByRole("button", { name: /PT-P950NW/ }));
+
+      expect(screen.getByLabelText("Name")).toHaveValue("Brother PT-P950NW");
+      expect(screen.getByLabelText("Model")).toHaveValue("PT-P950NW");
+      expect(screen.getByLabelText("IP address")).toHaveValue("192.168.1.61");
+      expect(screen.getByLabelText("Port")).toHaveDisplayValue("9101");
+      expect(screen.getByRole("button", { name: /PT-P950NW/ })).toHaveAttribute("aria-pressed", "true");
+      expect(screen.getByRole("button", { name: /PT-P750W/ })).toHaveAttribute("aria-pressed", "false");
+    });
+
+    it("keeps a name already entered", async () => {
+      await openForm([], jsonResponse(found));
+      fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Lab" } });
+
+      fireEvent.click(await screen.findByRole("button", { name: /PT-P950NW/ }));
+
+      expect(screen.getByLabelText("Name")).toHaveValue("Lab");
+    });
+
+    it("tells a second printer of the same name apart", async () => {
+      await openForm([{ ...printerA, name: "Brother PT-P750W" }], jsonResponse(found));
+
+      fireEvent.click(await screen.findByRole("button", { name: /PT-P750W/ }));
+
+      expect(screen.getByLabelText("Name")).toHaveValue("Brother PT-P750W (CABLES)");
+    });
+
+    it.each([
+      ["IpAddress", "192.168.1.60"],
+      ["Hostname", "cables.local"],
+    ])("marks a printer already added by %s", async (connectionType, address) => {
+      await openForm([{ ...printerA, connectionType, address }], jsonResponse(found));
+
+      expect(await screen.findByRole("button", { name: /already added as "Front Desk"/i })).toBeDisabled();
+      expect(screen.getByRole("button", { name: /PT-P950NW/ })).toBeEnabled();
+    });
+
+    it("says so when no printer answers", async () => {
+      await openForm([], jsonResponse([]));
+
+      expect(await screen.findByText(/no label printer answered/i)).toBeInTheDocument();
+    });
+
+    it("shows why the search failed", async () => {
+      await openForm([], jsonResponse({ detail: "No network." }, false, 500));
+
+      expect(await screen.findByRole("alert")).toHaveTextContent("No network.");
+      expect(screen.getByRole("button", { name: "Find printers on the network" })).toBeEnabled();
+    });
+  });
+
   it("does not delete the printer when the confirmation is declined", async () => {
     const fetchMock = vi.fn().mockResolvedValue(jsonResponse([printerA]));
     vi.stubGlobal("fetch", fetchMock);

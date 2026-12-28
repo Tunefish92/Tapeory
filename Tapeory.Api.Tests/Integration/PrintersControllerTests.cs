@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Net.Sockets;
 using System.Text.Json;
 using Tapeory.Api.Printers;
+using Tapeory.Api.Printing.Network;
 
 namespace Tapeory.Api.Tests.Integration;
 
@@ -94,6 +95,14 @@ public sealed class PrintersControllerTests(TapeoryWebApplicationFactory factory
         var response = await _client.PostAsJsonAsync("/api/printers", request, JsonOptions);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task FindNetworkPrinters_ListsThePrintersThatAnswer()
+    {
+        var found = await _client.GetFromJsonAsync<List<NetworkPrinterInfo>>("/api/printers/network", JsonOptions);
+
+        Assert.Equal([new NetworkPrinterInfo("Brother PT-P950NW", "PT-P950NW", "192.0.2.20", 9100, "BRN001122334455")], found!);
     }
 
     [Fact]

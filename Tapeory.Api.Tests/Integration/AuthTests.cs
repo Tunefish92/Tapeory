@@ -196,6 +196,7 @@ public sealed class AuthTests(TapeoryWebApplicationFactory factory) : IAsyncLife
         Assert.Equal(HttpStatusCode.OK, (await user.GetAsync("/api/stats")).StatusCode);
 
         Assert.Equal(HttpStatusCode.Forbidden, (await user.PostAsJsonAsync("/api/printers", new { name = "Nope" })).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await user.GetAsync("/api/printers/network")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await user.GetAsync("/api/backups/database")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await user.PostAsync("/api/stats/reset", null)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await user.GetAsync("/api/users")).StatusCode);
