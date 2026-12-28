@@ -26,6 +26,8 @@ versions may include breaking changes.
 - The editor shows bold text in a font without bold letters as bold, as it prints.
 - The editor loads the right font out of a font collection (`.ttc`), as many Chinese, Japanese and
   Korean fonts come in.
+- Web app: the menu no longer wraps or runs out of the page in a narrow window, such as half a
+  screen.
 
 ## [0.7.1] - 2026-12-28
 

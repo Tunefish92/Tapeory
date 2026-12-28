@@ -106,6 +106,7 @@
   padding: 0.4rem 0.15rem;
   color: var(--color-text-on-header);
   text-decoration: none;
+  white-space: nowrap;
   transition: color var(--dur) var(--ease);
 }
 
@@ -170,6 +171,29 @@
 
 .app-footer__copy a:hover {
   color: var(--color-text);
+}
+
+/* Between a phone and a full-width window, e.g. half a screen: everything on one line, closer
+   together, and the account as its initial only. */
+@media (max-width: 1100px) {
+  .app-header__inner {
+    gap: 1rem;
+  }
+
+  .app-header nav ul {
+    gap: clamp(0.6rem, 4.2vw - 1.2rem, 1.6rem);
+  }
+}
+
+/* The languages with the longest menu need the name's place too; the logo stays. */
+@media (min-width: 721px) and (max-width: 860px) {
+  :is(:lang(es), :lang(fr), :lang(it)) .app-header h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 
 @media (max-width: 720px) {
@@ -351,9 +375,13 @@
   gap: 1rem;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 1100px) {
   .account-menu__name {
     display: none;
+  }
+
+  .account-menu__toggle {
+    padding: 0.25rem;
   }
 }
 
