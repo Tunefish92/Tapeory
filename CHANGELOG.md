@@ -8,6 +8,8 @@ versions may include breaking changes.
 
 ## [Unreleased]
 
+## [0.7.2] - 2026-12-28
+
 ### Changed
 - Web app, on phones and tablets: fields, buttons and checkboxes are large enough for a finger, and
   iPhones no longer zoom in on a tapped field. The editor opens a label at a size that fits the
@@ -23,11 +25,14 @@ versions may include breaking changes.
   editor loads that same font instead of one from your computer. The same goes for a label whose
   font isn't installed on the server. A character no font on the server has shows as a box in the
   editor too, and the check of a bulk print names it.
+  The desktop app prints the same way, but its editor doesn't show these fonts yet.
 - The editor shows bold text in a font without bold letters as bold, as it prints.
 - The editor loads the right font out of a font collection (`.ttc`), as many Chinese, Japanese and
   Korean fonts come in.
 - Web app: the menu no longer wraps or runs out of the page in a narrow window, such as half a
   screen.
+
+Thanks to @yuyichao for all changes in this release (#9 to #13).
 
 ## [0.7.1] - 2026-12-28
 
@@ -471,7 +476,8 @@ breaking changes between minor versions until 1.0. Everything below is new.
 - There is no authentication. Run Tapeory on a trusted network or behind an authenticating
   reverse proxy.
 
-[Unreleased]: https://github.com/Tunefish92/Tapeory/compare/v0.7.1...HEAD
+[Unreleased]: https://github.com/Tunefish92/Tapeory/compare/v0.7.2...HEAD
+[0.7.2]: https://github.com/Tunefish92/Tapeory/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/Tunefish92/Tapeory/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/Tunefish92/Tapeory/compare/v0.6.2...v0.7.0
 [0.6.2]: https://github.com/Tunefish92/Tapeory/compare/v0.6.1...v0.6.2

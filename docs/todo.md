@@ -102,3 +102,18 @@ lower than on the server (about 0.4 mm at 24 pt). Check on the calibration print
 **Done when** the calibration template prints with every element within about 0.2 mm (one or
 two dots) of where it is in the editor, on each tape/roll tested, and existing templates' text
 moves down to where the editor shows it.
+
+## 3. Desktop editor: characters a font lacks don't look like the print
+
+**Status:** open · **Reported:** 2026-12-28
+
+Since 0.7.2 (#12) the server prints characters the chosen font lacks in another installed font, and the web editor loads that same font. The desktop editor doesn't ask for it.
+
+**Cause (confirmed in code):** `Tapeory.Desktop/src/api.rs` only requests `/fonts/file`; nothing calls `POST /fonts/substitutes` or `GET /fonts/substitutes/{id}`. The `X-Font-Weight` header (thicken bold text in a font without bold letters) isn't read either.
+
+**Plan**
+- [ ] Load the substitutes for the characters used, and draw and measure those characters with them.
+- [ ] Show a box for the characters in `missing`.
+- [ ] Thicken bold text when the server's font file has no bold letters.
+
+**Done when** a label with "Rack 測→" in Roboto looks the same in the desktop editor, the web editor and the print preview.

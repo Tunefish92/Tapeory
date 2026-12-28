@@ -217,7 +217,7 @@ user.
 | Tag | Contents |
 | --- | --- |
 | `latest` | The newest release |
-| `0.7.1`, `0.7.0`, … | One specific release (from Git tags such as `v0.7.1`) |
+| `0.7.2`, `0.7.1`, … | One specific release (from Git tags such as `v0.7.2`) |
 
 Both registries get the same tags: `ghcr.io/tunefish92/tapeory` (GitHub Container Registry) and
 `tunefish92/tapeory` (Docker Hub). For a stable install, pin a release tag with `TAPEORY_IMAGE`
