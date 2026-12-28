@@ -8,6 +8,10 @@ versions may include breaking changes.
 
 ## [Unreleased]
 
+### Fixed
+- The first start with `TAPEORY_DATABASE=sqlite` no longer fails with "unable to open database
+  file" when the storage folder doesn't exist yet (thanks to @yuyichao, #8).
+
 ## [0.7.0] - 2026-11-28
 
 ### Added
