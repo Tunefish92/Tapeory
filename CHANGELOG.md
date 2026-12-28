@@ -8,6 +8,12 @@ versions may include breaking changes.
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-28
+
+### Fixed
+- The first start with `TAPEORY_DATABASE=sqlite` no longer fails with "unable to open database
+  file" when the storage folder doesn't exist yet (thanks to @yuyichao, #8).
+
 ## [0.7.0] - 2026-11-28
 
 ### Added
@@ -444,7 +450,8 @@ breaking changes between minor versions until 1.0. Everything below is new.
 - There is no authentication. Run Tapeory on a trusted network or behind an authenticating
   reverse proxy.
 
-[Unreleased]: https://github.com/Tunefish92/Tapeory/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/Tunefish92/Tapeory/compare/v0.7.1...HEAD
+[0.7.1]: https://github.com/Tunefish92/Tapeory/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/Tunefish92/Tapeory/compare/v0.6.2...v0.7.0
 [0.6.2]: https://github.com/Tunefish92/Tapeory/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/Tunefish92/Tapeory/compare/v0.6.0...v0.6.1
