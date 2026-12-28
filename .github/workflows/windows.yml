@@ -4,7 +4,9 @@ name: Windows
 # unpack it and start run.cmd. (The desktop app is not part of it; its Windows version is on hold.)
 on:
   push:
-    branches: [windows-build, combined]
+    branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
