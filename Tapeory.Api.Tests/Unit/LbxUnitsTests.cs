@@ -1,3 +1,4 @@
+using System.Globalization;
 using Tapeory.Api.Import;
 
 namespace Tapeory.Api.Tests.Unit;
@@ -5,14 +6,14 @@ namespace Tapeory.Api.Tests.Unit;
 public sealed class LbxUnitsTests
 {
     [Theory]
-    [InlineData("175.7pt", 175.7)]
-    [InlineData("58.0pt", 58.0)]
-    [InlineData("0.50pt", 0.50)]
-    [InlineData("0pt", 0)]
-    [InlineData("-48.2pt", -48.2)]
-    public void ParsePoints_ParsesTheNumericPrefix(string input, double expected)
+    [InlineData("175.7pt", "175.7")]
+    [InlineData("58.0pt", "58.0")]
+    [InlineData("0.50pt", "0.50")]
+    [InlineData("0pt", "0")]
+    [InlineData("-48.2pt", "-48.2")]
+    public void ParsePoints_ParsesTheNumericPrefix(string input, string expected)
     {
-        Assert.Equal((decimal)expected, LbxUnits.ParsePoints(input));
+        Assert.Equal(decimal.Parse(expected, CultureInfo.InvariantCulture), LbxUnits.ParsePoints(input));
     }
 
     [Theory]
