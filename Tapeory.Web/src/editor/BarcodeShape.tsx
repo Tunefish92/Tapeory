@@ -37,6 +37,8 @@ export function useBarcodeEncoding(symbology: BarcodeSymbology, data: string): B
 interface BarcodeShapeProps {
   object: BarcodeObject;
   draggable: boolean;
+  /** False lets a finger on the barcode scroll the page. */
+  preventDefault: boolean;
   onSelect: () => void;
   onChange: (changes: LabelObjectPatch) => void;
   registerNode: (node: Konva.Node | null) => void;
@@ -44,7 +46,7 @@ interface BarcodeShapeProps {
 
 /** A barcode drawn from the server's module grid, laid out like the print renderer: 1D bars
  * span the height above the optional text line, 2D modules stay square and are centred. */
-export function BarcodeShape({ object, draggable, onSelect, onChange, registerNode }: BarcodeShapeProps) {
+export function BarcodeShape({ object, draggable, preventDefault, onSelect, onChange, registerNode }: BarcodeShapeProps) {
   const encoding = useBarcodeEncoding(object.symbology, object.data);
   const { width, height } = object;
   const barcode = encoding?.barcode ?? null;
@@ -88,7 +90,7 @@ export function BarcodeShape({ object, draggable, onSelect, onChange, registerNo
       onTransformEnd={handleTransformEnd}
     >
       {/* The whole box is clickable and gives the transformer its size. */}
-      <KonvaRect width={width} height={height} fill="transparent" />
+      <KonvaRect width={width} height={height} fill="transparent" preventDefault={preventDefault} />
 
       {barcode && (
         <Shape

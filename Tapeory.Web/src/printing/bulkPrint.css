@@ -278,6 +278,15 @@
   text-align: center;
 }
 
+/* On a phone: which label on the first line, the two buttons below it. */
+@media (max-width: 480px) {
+  .bulk-viewer__position {
+    order: -1;
+    flex-basis: 100%;
+    justify-content: center;
+  }
+}
+
 .bulk-problems {
   margin: 0;
   padding: 0;
