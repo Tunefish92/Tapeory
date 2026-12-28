@@ -41,6 +41,7 @@ import { PropertiesPanel } from "./PropertiesPanel";
 import { Toolbar } from "./Toolbar";
 import { createEmptyDocument, type LabelDocument, type LabelObjectPatch, type LabelObjectType } from "./types";
 import { useKeyboardShortcuts } from "./useKeyboardShortcuts";
+import { listenForPinch, openingZoom } from "./zoom";
 import { collectGroups } from "./groups";
 import { LabelSizeFields } from "./LabelSizeFields";
 import { useAuth } from "../auth/AuthContext";
@@ -86,6 +87,25 @@ export function EditorPage() {
 
     area.addEventListener("wheel", onWheel, { passive: false });
     return () => area.removeEventListener("wheel", onWheel);
+  }, [canvasShown]);
+
+  // On a phone the label starts at a size that fits, and two fingers zoom it.
+  const zoomRef = useRef(zoom);
+  useEffect(() => {
+    zoomRef.current = zoom;
+  }, [zoom]);
+  const widthRef = useRef(history.value.widthMm);
+  useEffect(() => {
+    widthRef.current = history.value.widthMm;
+  }, [history.value.widthMm]);
+  useEffect(() => {
+    const area = canvasAreaRef.current;
+    if (!area) return;
+
+    const style = getComputedStyle(area);
+    const padding = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+    setZoom(openingZoom(widthRef.current, area.clientWidth - padding));
+    return listenForPinch(area, () => zoomRef.current, setZoom);
   }, [canvasShown]);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);

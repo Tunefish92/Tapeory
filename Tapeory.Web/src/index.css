@@ -506,3 +506,36 @@ tbody tr:hover {
   white-space: nowrap;
   border: 0;
 }
+
+/* ==========================================================================
+   Touch screens: room for a finger
+   ========================================================================== */
+@media (pointer: coarse) {
+  /* iPhones zoom into a field with smaller text on every tap; this has to win over the font sizes
+     the pages set. */
+  input,
+  select,
+  textarea {
+    font-size: 1rem !important;
+  }
+
+  input:not([type="checkbox"], [type="radio"], [type="color"], [type="file"], [type="range"]),
+  select,
+  .btn,
+  .btn-sm {
+    min-height: 2.5rem;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    flex-shrink: 0;
+    width: 1.3rem;
+    height: 1.3rem;
+  }
+
+  button.icon-link,
+  .icon-link {
+    width: 40px;
+    height: 40px;
+  }
+}

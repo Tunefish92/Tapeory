@@ -4,13 +4,21 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Version>0.7.1</Version>
+    <Version>0.7.2</Version>
     <!-- The version details of Tapeory.Api.dll/.exe, which SignPath checks before it signs a
          release: the product version must be exactly the release's (no "+<commit>" suffix). -->
     <Product>Tapeory</Product>
     <Company>Tunefish</Company>
     <Copyright>Copyright (c) 2026 Tunefish, MIT License</Copyright>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+
+  <!-- For Linux distribution packages: -p:UseSystemLibraries=true leaves out the prebuilt native
+       libraries from NuGet. libSkiaSharp.so (exactly the SkiaSharp version below), HarfBuzz and
+       SQLite then come from the system. -->
+  <PropertyGroup Condition="'$(UseSystemLibraries)' == 'true'">
+    <DefineConstants>$(DefineConstants);SYSTEM_LIBRARIES</DefineConstants>
+    <UseAppHost>false</UseAppHost>
   </PropertyGroup>
 
   <ItemGroup>
@@ -27,16 +35,30 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="9.0.20" />
     <PackageReference Include="MySqlBackup.NET.MySqlConnector" Version="2.7.1" />
     <!-- The MySQL driver, newer than the one Pomelo pulls in (see docs/feature-requests/mysql-provider-for-ef-core-10.md). -->
     <PackageReference Include="MySqlConnector" Version="2.6.2" />
     <PackageReference Include="Pomelo.EntityFrameworkCore.MySql" Version="9.0.0" />
     <PackageReference Include="SkiaSharp" Version="4.153.1" />
-    <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="4.153.1" />
-    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="2.1.13" />
     <PackageReference Include="Svg.Skia" Version="5.2.3" />
     <PackageReference Include="ZXing.Net" Version="0.16.11" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseSystemLibraries)' != 'true'">
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="9.0.20" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="4.153.1" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="2.1.13" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseSystemLibraries)' == 'true'">
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite.Core" Version="9.0.20" />
+    <PackageReference Include="SQLitePCLRaw.provider.sqlite3" Version="2.1.13" />
+    <!-- Dependencies of SkiaSharp and Svg.Skia that only carry prebuilt libraries. -->
+    <PackageReference Include="SkiaSharp.NativeAssets.macOS" Version="4.153.1" ExcludeAssets="all" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Win32" Version="4.153.1" ExcludeAssets="all" />
+    <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" Version="14.2.0" ExcludeAssets="all" />
+    <PackageReference Include="HarfBuzzSharp.NativeAssets.macOS" Version="14.2.0" ExcludeAssets="all" />
+    <PackageReference Include="HarfBuzzSharp.NativeAssets.Win32" Version="14.2.0" ExcludeAssets="all" />
   </ItemGroup>
 
 </Project>

@@ -5,6 +5,7 @@ import { Layer, Rect, Stage, Transformer } from "react-konva";
 import { PIXELS_PER_MM } from "./constants";
 import { ObjectShape } from "./ObjectShape";
 import { useDocumentFonts } from "./useDocumentFonts";
+import { useTouchScreen } from "./useTouchScreen";
 import type { LabelDocument, LabelObjectPatch } from "./types";
 
 interface LabelCanvasProps {
@@ -29,6 +30,7 @@ export function LabelCanvas({
 }: LabelCanvasProps) {
   const shapeRefs = useRef(new Map<string, Konva.Node>());
   const transformerRef = useRef<Konva.Transformer>(null);
+  const touchScreen = useTouchScreen();
   const fontsVersion = useDocumentFonts(labelDocument);
 
   useEffect(() => {
@@ -76,6 +78,8 @@ export function LabelCanvas({
             key={object.id}
             object={object}
             previewMode={previewMode}
+            // With a finger, only the selected object moves; anywhere else a swipe scrolls the page.
+            movable={!touchScreen || (object.id === selectedId && !previewMode)}
             fontsVersion={fontsVersion}
             onSelect={() => onSelect(object.id)}
             onChange={(changes) => onChange(object.id, changes)}

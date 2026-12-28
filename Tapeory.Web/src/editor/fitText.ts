@@ -1,3 +1,5 @@
+import { cssFontFamily } from "../api/fonts";
+
 /**
  * How a text box copes with content that is too big for it:
  * - "none": draw at the chosen size; long text may run past the box.
@@ -117,7 +119,7 @@ export function createCanvasMeasure(fontFamily: string, bold: boolean): MeasureT
 
   // Measure once at a reference size and scale: advances are linear in the font size.
   const referencePx = 100;
-  const font = `${bold ? "bold " : ""}${referencePx}px "${fontFamily.replace(/"/g, "")}"`;
+  const font = `${bold ? "bold " : ""}${referencePx}px ${cssFontFamily(fontFamily, bold)}`;
   const cache = new Map<string, number>();
 
   return (text, size) => {
