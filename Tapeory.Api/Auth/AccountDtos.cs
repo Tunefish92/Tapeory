@@ -3,7 +3,8 @@ using Tapeory.Api.Data.Entities;
 namespace Tapeory.Api.Auth;
 
 /// <param name="Desktop">Running in the desktop app, where no accounts is the normal case.</param>
-public sealed record AuthStateResponse(bool HasUsers, CurrentUserResponse? User, bool Desktop = false);
+/// <param name="GuestPrinting">Labels can be designed and printed without signing in.</param>
+public sealed record AuthStateResponse(bool HasUsers, CurrentUserResponse? User, bool Desktop = false, bool GuestPrinting = false);
 
 public sealed record CurrentUserResponse(
     int Id,

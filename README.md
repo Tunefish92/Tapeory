@@ -400,7 +400,7 @@ read as UTF-8, or as Windows-1252 if they aren't (what Excel on Windows saves).
 ## Users
 
 The first account, created right after the database setup, is the **administrator**. Once it
-exists, everyone has to sign in. Administrators add more accounts in **Settings → Users** and give
+exists, everyone has to sign in, unless you allow some use without it (see below). Administrators add more accounts in **Settings → Users** and give
 each one a role:
 
 | Role | Can do |
@@ -426,6 +426,21 @@ change an account's role or name, disable it (its sessions end straight away), r
 to a new temporary one, or delete it; deleting asks whether its templates move to you (staying
 private) or are deleted with it. Tapeory always keeps at least one active administrator. The
 print history shows who printed each job.
+
+**Without an account:** an administrator can turn on **Allow designing and printing without signing
+in** in **Settings → Users**, for example for a label printer everyone in the office may use. It is
+off by default. Anyone who can reach Tapeory can then:
+
+- see, copy and print the public templates, one at a time or in bulk from a file. Templates from
+  before accounts existed are public, so look through them first.
+- make new templates. These are public, and can be changed in the browser they were made in, until 30
+  days after they were last saved; after that, by an administrator.
+- follow, stop and reprint the jobs they printed in the same browser, for a day. The print history
+  shows these jobs as "Guest".
+
+The print history, printers, settings, template files (import and download), bulk print profiles and
+bulk printing from a web address still need an account. Addresses and folders of the server and its
+printers aren't shown.
 
 **Upgrading from 0.3 or older:** existing installs stay open, as before, until someone creates
 the first account. A banner at the top of every page offers to create it.

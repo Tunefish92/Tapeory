@@ -50,7 +50,14 @@ function passwordProblem(t: (key: string, options?: Record<string, unknown>) => 
   return null;
 }
 
-export function LoginPage({ onSignedIn }: { onSignedIn: (state: AuthState) => void }) {
+export function LoginPage({
+  onSignedIn,
+  onCancel,
+}: {
+  onSignedIn: (state: AuthState) => void;
+  /** Only where Tapeory can also be used without signing in. */
+  onCancel?: () => void;
+}) {
   const { t } = useTranslation();
   const [userName, setUserName] = useState("");
   const [password, setPassword] = useState("");
@@ -103,6 +110,11 @@ export function LoginPage({ onSignedIn }: { onSignedIn: (state: AuthState) => vo
         <button type="submit" className="btn btn-primary" disabled={busy}>
           {busy ? t("auth.signingIn") : t("auth.signIn")}
         </button>
+        {onCancel && (
+          <button type="button" className="btn" onClick={onCancel}>
+            {t("common.cancel")}
+          </button>
+        )}
       </div>
       <p className="setup-card__note">{t("auth.forgotPassword")}</p>
     </AuthCard>

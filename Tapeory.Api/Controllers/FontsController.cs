@@ -1,3 +1,4 @@
+using Tapeory.Api.Auth;
 using Tapeory.Api.Rendering;
 using Microsoft.AspNetCore.Mvc;
 
@@ -12,6 +13,7 @@ public sealed class FontsController(FontCatalog fonts) : ControllerBase
 
     /// <summary>Font families installed on the server that labels can be rendered with.</summary>
     [HttpGet]
+    [AllowGuests]
     public IActionResult List() => Ok(fonts.Families);
 
     /// <summary>
@@ -19,6 +21,7 @@ public sealed class FontsController(FontCatalog fonts) : ControllerBase
     /// label uses. Only families from <see cref="List"/> are served.
     /// </summary>
     [HttpGet("file")]
+    [AllowGuests]
     public IActionResult GetFile([FromQuery] string family, [FromQuery] string? weight)
     {
         if (fonts.Find(family) is null)
@@ -44,6 +47,7 @@ public sealed class FontsController(FontCatalog fonts) : ControllerBase
     /// characters with the same fonts, so an editor that loads them shows what will print. A POST because the text on a label doesn't belong in a URL.
     /// </summary>
     [HttpPost("substitutes")]
+    [AllowGuests]
     public IActionResult Substitutes([FromBody] SubstitutesRequest request)
     {
         if (string.IsNullOrWhiteSpace(request.Family))
@@ -61,6 +65,7 @@ public sealed class FontsController(FontCatalog fonts) : ControllerBase
 
     /// <summary>The font file of a substitute, by the id <see cref="Substitutes"/> gave it.</summary>
     [HttpGet("substitutes/{id}")]
+    [AllowGuests]
     public IActionResult GetSubstitute(string id)
     {
         if (SubstituteFonts.Find(id) is not { } substitute)

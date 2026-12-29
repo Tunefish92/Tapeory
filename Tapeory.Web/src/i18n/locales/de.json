@@ -280,6 +280,8 @@
     "visibility": "Sichtbarkeit",
     "readOnlyOwned": "Das ist eine Vorlage von {{name}}. Du kannst sie drucken oder eine eigene Kopie anlegen; ändern können sie nur {{name}} oder ein Administrator.",
     "readOnlyShared": "Diese geteilte Vorlage kann nur ein Administrator ändern. Du kannst sie drucken oder eine eigene Kopie anlegen.",
+    "readOnlyForGuests": "Diese Vorlage hat jemand anderes erstellt. Du kannst sie drucken oder eine eigene Kopie anlegen und diese ändern.",
+    "guestHint": "Was du hier speicherst, können alle sehen und drucken. Ändern kannst du es später in diesem Browser, bis 30 Tage nach dem letzten Speichern.",
     "duplicateToEdit": "Zum Bearbeiten duplizieren",
     "printArea": "Gestrichelte Linie: was auf diesem Band gedruckt werden kann. Etwa {{vertical}} mm oben und unten bleiben frei.",
     "printAreaEnds": "Dazu etwa {{horizontal}} mm an jedem Ende.",
@@ -700,7 +702,9 @@
     "usersDeleteTemplates": "Vorlagen der Person",
     "usersDeleteTransfer": "An mich übertragen (bleiben privat)",
     "usersDeleteTemplatesToo": "Ebenfalls löschen",
-    "usersDeleteAction": "Konto löschen"
+    "usersDeleteAction": "Konto löschen",
+    "guestPrinting": "Gestalten und Drucken ohne Anmeldung erlauben",
+    "guestPrintingHint": "Jeder, der Tapeory erreichen kann, kann dann öffentliche Vorlagen sehen, kopieren und drucken, auch solche aus der Zeit vor den Konten, und neue anlegen, die ebenfalls öffentlich sind. Diese Aufträge stehen als „Guest“ im Druckverlauf. Für Druckverlauf, Drucker und Einstellungen ist weiterhin ein Konto nötig."
   },
   "setup": {
     "title": "Willkommen bei Tapeory",
@@ -758,7 +762,8 @@
     "roleAdmin": "Administrator",
     "roleUser": "Benutzer",
     "openBanner": "Jeder in deinem Netzwerk kann Tapeory verwenden. Erstelle ein Administratorkonto, damit eine Anmeldung nötig ist.",
-    "openBannerAction": "Konto erstellen"
+    "openBannerAction": "Konto erstellen",
+    "guestNeedsAccount": "Für diese Seite brauchst du ein Konto. Melde dich an, um sie zu öffnen."
   },
   "desktop": {
     "starting": "Tapeory wird gestartet…",

@@ -26,10 +26,11 @@ public sealed class PrintersController(
     private const int MaxQueueNameLength = 127;
 
     [HttpGet]
+    [AllowGuests]
     public async Task<IActionResult> GetPrinters(CancellationToken cancellationToken)
     {
-        var results = await printers.ListAsync(cancellationToken);
-        return Ok(results.Select(printer => PrinterMapper.ToResponse(printer, instance)));
+        var results = (await printers.ListAsync(cancellationToken)).Select(printer => PrinterMapper.ToResponse(printer, instance));
+        return Ok(GuestAccess.IsGuest(User) ? results.Select(PrinterMapper.ForGuest) : results);
     }
 
     /// <summary>Printers connected to this computer by USB (on Windows: the printers installed in
@@ -41,6 +42,7 @@ public sealed class PrintersController(
     /// overlay. They belong to the tape or roll (<paramref name="media"/>, or the one of this
     /// height), whichever printer prints it.</summary>
     [HttpGet("print-area")]
+    [AllowGuests]
     public IActionResult GetPrintArea([FromQuery] decimal widthMm, [FromQuery] decimal heightMm, [FromQuery] string? media)
     {
         if (widthMm <= 0 || heightMm <= 0 || widthMm > 2000 || heightMm > 2000)
@@ -148,6 +150,7 @@ public sealed class PrintersController(
     /// <summary>The printer's current state over SNMP, e.g. which tape is loaded, so the print form
     /// can warn before a label goes onto the wrong tape.</summary>
     [HttpGet("{id:int}/status")]
+    [AllowGuests]
     public async Task<IActionResult> GetStatus(int id, CancellationToken cancellationToken)
     {
         var printer = await printers.GetByIdAsync(id, cancellationToken);

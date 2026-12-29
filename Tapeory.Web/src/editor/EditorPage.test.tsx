@@ -11,12 +11,14 @@ const signedIn: AuthContextValue = {
   canAdminister: false,
   signOut: async () => {},
   startCreatingAccount: () => {},
+  startSigningIn: () => {},
+  isGuest: false,
   refresh: async () => {},
 };
 
-function renderSignedIn(path: string) {
+function renderSignedIn(path: string, auth = signedIn) {
   return render(
-    <AuthContext.Provider value={signedIn}>
+    <AuthContext.Provider value={auth}>
       <MemoryRouter initialEntries={[path]}>
         <Routes>
           <Route path="/templates/:id/edit" element={<EditorPage />} />
@@ -308,6 +310,22 @@ describe("EditorPage", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Duplicate to edit" }));
     await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith("/templates/9/edit"));
+  });
+
+  it.each([true, false])("tells a guest what they can do with a template (their own: %s)", async (canEdit) => {
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) =>
+      String(input).endsWith("/templates/5")
+        ? jsonResponse({ ...templateDetail, isPublic: true, ownerName: null, canEdit, sourceLbxUrl: "/api/templates/5/original-lbx" })
+        : jsonResponse([])));
+
+    renderSignedIn("/templates/5/edit", { ...signedIn, user: null, isGuest: true });
+
+    expect(await screen.findByText(canEdit ? /Everyone can see and print/ : /Someone else made this template/)).toBeInTheDocument();
+    expect(screen.queryAllByRole("button", { name: "Save" })).toHaveLength(canEdit ? 1 : 0);
+    expect(screen.queryAllByRole("button", { name: "Duplicate to edit" })).toHaveLength(canEdit ? 0 : 1);
+    // Theirs are always public, and the original file is for accounts.
+    expect(screen.queryByRole("group", { name: "Visibility" })).not.toBeInTheDocument();
+    expect(document.querySelector('a[href$="/original-lbx"]')).toBeNull();
   });
 
   it("lets the owner make a template public", async () => {

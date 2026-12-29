@@ -237,7 +237,7 @@ public sealed class PrintJobProcessor(
                                 // Rendering succeeded (and is kept, so the user can inspect/download
                                 // it) even though printing failed.
                                 item.Status = PrintJobStatus.Failed;
-                                item.ErrorMessage = $"Rendered successfully but printing failed: {outcome.ErrorMessage}";
+                                item.ErrorMessage = PrintJobMapper.PrintingFailed + outcome.ErrorMessage;
                                 continue;
                             }
 

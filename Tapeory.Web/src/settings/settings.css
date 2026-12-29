@@ -399,3 +399,19 @@
   font-size: var(--fs-xs);
   color: var(--color-text-muted);
 }
+
+.settings-users__guests {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.settings-users__guests label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.settings-users__guests p {
+  margin: 0.4rem 0 0;
+}

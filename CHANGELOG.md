@@ -8,6 +8,16 @@ versions may include breaking changes.
 
 ## [Unreleased]
 
+### Added
+- **Allow designing and printing without signing in** (Settings → Users, off by default): anyone who
+  can reach Tapeory can see, copy and print public templates, one at a time or in bulk from a file,
+  and make new ones, which they can change later in the same browser. The print history shows
+  their jobs as "Guest". The history itself, printers, settings and everything else still need an
+  account.
+
+### Changed
+- Once accounts exist, `/api/health` tells the server's storage folder only to signed-in accounts.
+
 ## [0.7.2] - 2026-12-28
 
 ### Changed

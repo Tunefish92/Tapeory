@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SESSION_ENDED_EVENT } from "../api/session";
@@ -17,11 +18,16 @@ function stubFetch(handler: (url: string, init?: RequestInit) => Response) {
 }
 
 function WhoAmI() {
-  const { user, canAdminister, startCreatingAccount } = useAuth();
+  const { user, isGuest, canAdminister, startCreatingAccount, startSigningIn } = useAuth();
   return (
     <div>
       <p>app for {user?.displayName ?? "everyone"}</p>
       <p>{canAdminister ? "can administer" : "can't administer"}</p>
+      {isGuest && (
+        <button type="button" onClick={startSigningIn}>
+          sign in as someone
+        </button>
+      )}
       <button type="button" onClick={startCreatingAccount}>
         start
       </button>
@@ -189,5 +195,55 @@ describe("AuthGate", () => {
     );
 
     await waitFor(() => expect(screen.getByText("app for everyone")).toBeInTheDocument());
+  });
+
+  it("lets guests in when they may print, and signs in from there", async () => {
+    stubFetch((url) => {
+      if (url.endsWith("/auth/state")) return jsonResponse({ hasUsers: true, user: null, guestPrinting: true });
+      if (url.endsWith("/auth/login")) return jsonResponse({ hasUsers: true, user: admin, guestPrinting: true });
+      throw new Error(`unexpected ${url}`);
+    });
+
+    render(
+      <AuthGate>
+        <WhoAmI />
+      </AuthGate>,
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "sign in as someone" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByText("app for everyone")).toBeInTheDocument();
+    expect(screen.getByText("can't administer")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "sign in as someone" }));
+    fillIn("User name", "ada");
+    fillIn("Password", "secret password");
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+
+    expect(await screen.findByText("app for Ada")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "sign in as someone" })).not.toBeInTheDocument();
+  });
+
+  it("forgets what an account had loaded once a guest takes over", async () => {
+    let signedIn = true;
+    stubFetch(() => jsonResponse({ hasUsers: true, user: signedIn ? admin : null, guestPrinting: true }));
+
+    function Loaded() {
+      const { user } = useAuth();
+      const [name] = useState(user?.displayName ?? "nobody");
+      return <p>loaded for {name}</p>;
+    }
+
+    render(
+      <AuthGate>
+        <Loaded />
+      </AuthGate>,
+    );
+
+    await screen.findByText("loaded for Ada");
+    signedIn = false;
+    window.dispatchEvent(new Event(SESSION_ENDED_EVENT));
+
+    expect(await screen.findByText("loaded for nobody")).toBeInTheDocument();
   });
 });

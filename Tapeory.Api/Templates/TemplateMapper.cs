@@ -20,6 +20,10 @@ public static class TemplateMapper
     public static string? SourceLbxUrl(Template template) =>
         template.SourceLbxFileId is null ? null : $"/api/templates/{template.Id}/original-lbx";
 
+    /// <summary>Who has an account here is none of a guest's business.</summary>
+    private static string? OwnerName(Template template, TemplateAccess? access) =>
+        access?.IsGuest == true ? null : template.Owner?.DisplayName;
+
     public static TemplateFieldDto ToDto(TemplateField field) =>
         new(field.Name, field.Label, field.DefaultValue, field.Required);
 
@@ -53,7 +57,7 @@ public static class TemplateMapper
             template.CreatedAt,
             template.UpdatedAt,
             template.IsPublic,
-            template.Owner?.DisplayName,
+            OwnerName(template, access),
             access?.CanEdit(template) ?? true,
             access?.UserId is { } userId && template.OwnerUserId == userId);
     }
@@ -76,7 +80,7 @@ public static class TemplateMapper
             template.UpdatedAt,
             ToVersionResponse(current),
             template.IsPublic,
-            template.Owner?.DisplayName,
+            OwnerName(template, access),
             access?.CanEdit(template) ?? true,
             access?.UserId is { } userId && template.OwnerUserId == userId);
     }

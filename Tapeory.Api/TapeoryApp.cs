@@ -72,6 +72,7 @@ public static class TapeoryApp
         builder.Services.AddScoped<LbxImportService>();
         builder.Services.AddSingleton<LabelRenderer>();
         builder.Services.AddScoped<UploadedFileImageResolver>();
+        builder.Services.AddScoped<ImageAccess>();
         builder.Services.AddScoped<PrintJobService>();
         builder.Services.AddSingleton<PrintJobCancellations>();
         builder.Services.AddHostedService<PrintJobProcessor>();
@@ -125,6 +126,7 @@ public static class TapeoryApp
         app.UseAuthentication();
         app.UseCsrfCheck();
         app.UseAuthorization();
+        app.UseGuests();
 
         // Until the database connection has been entered, only setup and health work; every other API
         // call answers 503 so the web UI knows to show the setup screen.
@@ -151,14 +153,18 @@ public static class TapeoryApp
 
         app.MapControllers();
 
-        app.MapGet("/api/health", async (StorageService storage, DatabaseConfigStore database, AppDbContext db) =>
+        app.MapGet("/api/health", async (StorageService storage, DatabaseConfigStore database, AppDbContext db, UserDirectory users, HttpContext http) =>
         {
             var canConnect = database.IsConfigured && await db.Database.CanConnectAsync();
+            // Where the server keeps its files is for accounts only, once there are some.
+            var showPath = http.User.Identity?.IsAuthenticated == true
+                || !database.IsConfigured
+                || (canConnect && !await users.HasUsersAsync(http.RequestAborted));
 
             return Results.Ok(new
             {
                 status = "ok",
-                storagePath = storage.RootPath,
+                storagePath = showPath ? storage.RootPath : string.Empty,
                 databaseConfigured = database.IsConfigured,
                 databaseConnected = canConnect
             });

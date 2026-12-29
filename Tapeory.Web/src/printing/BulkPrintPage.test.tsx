@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { BulkPrintPage } from "./BulkPrintPage";
+import { AuthContext, type AuthContextValue } from "../auth/AuthContext";
 import type { PrintData } from "../api/printData";
 import type { BulkPrintProfile, BulkPrintProfileSettings } from "../api/bulkPrintProfiles";
 
@@ -126,6 +127,29 @@ const printJobBody = () =>
   JSON.parse(String(vi.mocked(fetch).mock.calls.find(([input]) => String(input).endsWith("/api/print-jobs"))?.[1]?.body));
 
 describe("BulkPrintPage", () => {
+  it("gives a guest the file, but neither profiles nor web addresses", async () => {
+    stubFetch();
+    parsePrintData.mockResolvedValue(parsed({ rows: [["name", "sku"], ["Box", "A-1"]], fields: { name: 0, sku: 1 } }));
+    render(
+      <AuthContext.Provider value={{ hasUsers: true, user: null, isGuest: true } as AuthContextValue}>
+        <MemoryRouter initialEntries={["/templates/5/bulk-print"]}>
+          <Routes>
+            <Route path="/templates/:id/bulk-print" element={<BulkPrintPage />} />
+          </Routes>
+        </MemoryRouter>
+      </AuthContext.Provider>,
+    );
+    await screen.findByText("Bulk print: Shelf label");
+
+    expect(screen.getAllByRole("tab")).toHaveLength(1);
+    expect(screen.queryByText(/profiles/i)).not.toBeInTheDocument();
+
+    await chooseFile();
+    await waitFor(() => expect(vi.mocked(fetch).mock.calls.some(([input]) => String(input).endsWith("/check-rows"))).toBe(true));
+    expect(screen.queryByText(/profile/i)).not.toBeInTheDocument();
+    expect(vi.mocked(fetch).mock.calls.some(([input]) => String(input).includes("bulk-print-profiles"))).toBe(false);
+  });
+
   beforeEach(() => {
     mockNavigate.mockClear();
     parsePrintData.mockReset();

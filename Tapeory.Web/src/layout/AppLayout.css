@@ -255,6 +255,11 @@
   font-size: var(--fs-sm);
 }
 
+.account-menu__sign-in {
+  padding: 0.4rem 0.9rem;
+  white-space: nowrap;
+}
+
 .account-menu__toggle:hover {
   border-color: var(--color-primary-ii);
   transform: none;
@@ -380,7 +385,7 @@
     display: none;
   }
 
-  .account-menu__toggle {
+  .account-menu__toggle:not(.account-menu__sign-in) {
     padding: 0.25rem;
   }
 }

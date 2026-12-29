@@ -70,6 +70,11 @@
   align-items: start;
 }
 
+/* Without the profiles, which only accounts have. */
+.bulk-start--single {
+  grid-template-columns: 1fr;
+}
+
 .bulk-start > .card {
   min-width: 0;
 }

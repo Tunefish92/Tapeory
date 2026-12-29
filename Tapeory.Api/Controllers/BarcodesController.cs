@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Tapeory.Api.Auth;
 using Tapeory.Api.Barcodes;
 
 namespace Tapeory.Api.Controllers;
@@ -16,6 +17,7 @@ public sealed record EncodedBarcodeResponse(int Columns, int Rows, bool TwoDimen
 public sealed class BarcodesController : ControllerBase
 {
     [HttpPost("encode")]
+    [AllowGuests]
     public IActionResult Encode([FromBody] EncodeBarcodeRequest request)
     {
         var symbology = request.Symbology ?? "";

@@ -111,7 +111,7 @@ export function EditorPage() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [imageError, setImageError] = useState<string | null>(null);
 
-  const { hasUsers } = useAuth();
+  const { hasUsers, isGuest } = useAuth();
   // Who may do what with this template; a new one is yours.
   const [access, setAccess] = useState({ canEdit: true, isPublic: false, ownerName: null as string | null });
   const [accessBusy, setAccessBusy] = useState(false);
@@ -458,7 +458,7 @@ export function EditorPage() {
             onChange={(patch) => history.set({ ...history.value, ...patch })}
           />
         )}
-        {hasUsers && templateId !== null && !readOnly && (
+        {hasUsers && !isGuest && templateId !== null && !readOnly && (
           <div className="view-toggle editor-visibility" role="group" aria-label={t("editor.visibility")}>
             <button type="button" aria-pressed={!access.isPublic} disabled={accessBusy} onClick={() => void handleVisibility(false)}>
               {t("templates.private")}
@@ -479,9 +479,11 @@ export function EditorPage() {
       {readOnly && (
         <div className="editor-import-banner" role="status">
           <span>
-            {access.ownerName
-              ? t("editor.readOnlyOwned", { name: access.ownerName })
-              : t("editor.readOnlyShared")}
+            {isGuest
+              ? t("editor.readOnlyForGuests")
+              : access.ownerName
+                ? t("editor.readOnlyOwned", { name: access.ownerName })
+                : t("editor.readOnlyShared")}
           </span>
           <button type="button" className="btn btn-primary btn-sm" disabled={accessBusy} onClick={() => void handleDuplicateToEdit()}>
             {t("editor.duplicateToEdit")}
@@ -489,7 +491,13 @@ export function EditorPage() {
         </div>
       )}
 
-      {sourceLbxUrl && (
+      {isGuest && !readOnly && (
+        <div className="editor-import-banner" role="note">
+          <span>{t("editor.guestHint")}</span>
+        </div>
+      )}
+
+      {sourceLbxUrl && !isGuest && (
         <div className="editor-import-banner">
           <span>{t("editor.importedBanner")}</span>
           <a href={sourceLbxUrl}>{t("editor.downloadOriginal")}</a>

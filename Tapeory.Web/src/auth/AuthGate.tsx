@@ -8,7 +8,8 @@ import { CreateAccountPage, ForcedPasswordChangePage, LoginPage } from "./AuthPa
 /**
  * Decides what to show: the app, the sign-in page, "create your account", or "choose a new
  * password". Without any account Tapeory stays open, as before accounts existed; a brand-new
- * install goes straight from the database setup to creating the first (admin) account.
+ * install goes straight from the database setup to creating the first (admin) account. If guests are
+ * allowed, the app also shows without signing in, reduced to that (see App).
  */
 export function AuthGate({ children }: PropsWithChildren) {
   const justSetUp = useSetupJustCompleted();
@@ -16,6 +17,8 @@ export function AuthGate({ children }: PropsWithChildren) {
   // An older or unreachable server: show the app, whose pages report their own errors.
   const [unavailable, setUnavailable] = useState(false);
   const [creatingAccount, setCreatingAccount] = useState(false);
+  const [signingIn, setSigningIn] = useState(false);
+  const isGuest = Boolean(state?.hasUsers && !state.user && state.guestPrinting);
 
   const refresh = useCallback(async () => {
     try {
@@ -49,17 +52,20 @@ export function AuthGate({ children }: PropsWithChildren) {
     () => ({
       hasUsers: state?.hasUsers ?? false,
       user: state?.user ?? null,
+      isGuest,
       openAccess: state !== null && !state.hasUsers,
       canAdminister: !state?.hasUsers || state.user?.role === "Admin",
       signOut,
       startCreatingAccount: () => setCreatingAccount(true),
+      startSigningIn: () => setSigningIn(true),
       refresh,
     }),
-    [state, signOut, refresh],
+    [state, isGuest, signOut, refresh],
   );
 
   const signedIn = (next: AuthState) => {
     setCreatingAccount(false);
+    setSigningIn(false);
     setState(next);
   };
 
@@ -71,13 +77,19 @@ export function AuthGate({ children }: PropsWithChildren) {
     return <CreateAccountPage onCreated={signedIn} onCancel={justSetUp ? undefined : () => setCreatingAccount(false)} />;
   }
 
-  if (state?.hasUsers && !state.user) {
-    return <LoginPage onSignedIn={signedIn} />;
+  if (state?.hasUsers && !state.user && (!isGuest || signingIn)) {
+    return <LoginPage onSignedIn={signedIn} onCancel={isGuest ? () => setSigningIn(false) : undefined} />;
   }
 
   if (state?.user?.mustChangePassword) {
     return <ForcedPasswordChangePage onChanged={signedIn} onSignOut={() => void signOut()} />;
   }
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  // A new key for someone else drops what the pages loaded: after signing out, a guest must not
+  // keep seeing the account's private templates.
+  return (
+    <AuthContext.Provider key={state?.user?.id ?? "nobody"} value={value}>
+      {children}
+    </AuthContext.Provider>
+  );
 }

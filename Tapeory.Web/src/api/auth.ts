@@ -15,6 +15,8 @@ export interface AuthState {
   /** False until the first account is created; until then Tapeory is open to everyone. */
   hasUsers: boolean;
   user: CurrentUser | null;
+  /** Labels can be designed and printed without signing in. Older servers don't send it. */
+  guestPrinting?: boolean;
 }
 
 export interface UserResponse {

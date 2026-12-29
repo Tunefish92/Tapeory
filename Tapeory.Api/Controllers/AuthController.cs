@@ -3,13 +3,14 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Tapeory.Api.Auth;
 using Tapeory.Api.Data;
+using Tapeory.Api.Settings;
 
 namespace Tapeory.Api.Controllers;
 
 /// <summary>Signing in and out, the first account, and changing your own password.</summary>
 [ApiController]
 [Route("api/auth")]
-public sealed class AuthController(AccountService accounts, UserDirectory directory, AppDbContext db, IConfiguration configuration) : ControllerBase
+public sealed class AuthController(AccountService accounts, UserDirectory directory, AppDbContext db, AppSettingsService settings, IConfiguration configuration) : ControllerBase
 {
     /// <summary>Whether accounts exist yet, and who is signed in: tells the web UI to show the app,
     /// the sign-in page, or "create your account".</summary>
@@ -20,10 +21,17 @@ public sealed class AuthController(AccountService accounts, UserDirectory direct
         var hasUsers = await directory.HasUsersAsync(cancellationToken);
         var user = AuthClaims.UserId(User) is { } id ? await db.Users.FindAsync([id], cancellationToken) : null;
 
+        if (user is null && GuestAccess.HasSessionCookie(HttpContext))
+        {
+            // A session that ended: without its cookie, the browser can go on as a guest.
+            await HttpContext.SignOutAsync(AuthSetup.Scheme);
+        }
+
         return Ok(new AuthStateResponse(
             hasUsers,
             user is null ? null : CurrentUserResponse.From(user),
-            Desktop.DesktopGuard.IsDesktop(configuration)));
+            Desktop.DesktopGuard.IsDesktop(configuration),
+            hasUsers && await settings.IsGuestPrintingAllowedAsync(cancellationToken)));
     }
 
     /// <summary>Creates the first account, which is the administrator. Refused once any exists.</summary>

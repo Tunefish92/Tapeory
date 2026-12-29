@@ -4,10 +4,10 @@ import { useAuth } from "../auth/AuthContext";
 import { ChangePasswordForm } from "../auth/AuthPages";
 import { useNotifications } from "../notifications/NotificationsContext";
 
-/** The signed-in account in the header: change password, sign out. */
+/** The signed-in account in the header: change password, sign out. For a guest, a way to sign in. */
 export function AccountMenu() {
   const { t } = useTranslation();
-  const { user, signOut, refresh } = useAuth();
+  const { user, isGuest, startSigningIn, signOut, refresh } = useAuth();
   const { notify } = useNotifications();
   const [open, setOpen] = useState(false);
   const [changingPassword, setChangingPassword] = useState(false);
@@ -29,6 +29,14 @@ export function AccountMenu() {
       document.removeEventListener("keydown", close);
     };
   }, [open]);
+
+  if (isGuest) {
+    return (
+      <button type="button" className="account-menu__toggle account-menu__sign-in" onClick={startSigningIn}>
+        {t("auth.signIn")}
+      </button>
+    );
+  }
 
   if (!user) return null;
 

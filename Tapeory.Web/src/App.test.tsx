@@ -63,4 +63,46 @@ describe("App routing", () => {
 
     expect(await screen.findByText(/no printers configured yet/i)).toBeInTheDocument();
   });
+
+  describe("for a guest", () => {
+    const template = {
+      id: 7, name: "Cable tag", description: null, category: "Office", tags: [], status: "Draft", currentVersionNumber: 1,
+      widthMm: 40, heightMm: 12, previewImageUrl: null, sourceLbxUrl: null, createdAt: "2026-09-01T00:00:00Z",
+      updatedAt: "2026-09-01T00:00:00Z", isPublic: true, ownerName: null, canEdit: false, isMine: false,
+    };
+
+    function openAt(path: string) {
+      window.history.pushState({}, "", path);
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async (input: RequestInfo | URL) => {
+          const url = String(input);
+          const body = url.endsWith("/auth/state") ? { hasUsers: true, user: null, guestPrinting: true } : [template];
+          return { ok: true, status: 200, json: async () => body } as Response;
+        }),
+      );
+      render(<App />);
+    }
+
+    it("starts at the templates, to design and print", async () => {
+      openAt("/");
+
+      expect(await screen.findByRole("link", { name: "Cable tag" })).toHaveAttribute("href", "/templates/7/edit");
+      expect(screen.getByRole("link", { name: "Print" })).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "New Template" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /duplicate/i })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Sign in" })).toBeInTheDocument();
+      for (const name of [/download/i, /edit/i, /delete/i, /rename/i, /import/i, "Mine", "Settings", "Print Jobs"]) {
+        expect(screen.queryByRole("link", { name })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
+      }
+    });
+
+    it.each(["/settings", "/print-jobs", "/printers", "/about"])("asks to sign in at %s", async (path) => {
+      openAt(path);
+
+      expect(await screen.findByText(/this page needs an account/i)).toBeInTheDocument();
+      expect(window.location.pathname).toBe(path);
+    });
+  });
 });

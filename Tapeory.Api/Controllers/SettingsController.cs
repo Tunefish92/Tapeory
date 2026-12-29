@@ -1,5 +1,6 @@
 using Tapeory.Api.Settings;
 using Microsoft.AspNetCore.Mvc;
+using Tapeory.Api.Data.Entities;
 
 namespace Tapeory.Api.Controllers;
 
@@ -15,6 +16,12 @@ public sealed class SettingsController(AppSettingsService settings) : Controller
     [HttpPut]
     public async Task<IActionResult> Update(UpdateAppSettingsRequest request, CancellationToken cancellationToken)
     {
+        // The other settings are preferences; this one decides who gets in.
+        if (request.GuestPrinting is not null && !User.IsInRole(nameof(UserRole.Admin)))
+        {
+            return Problem("Only administrators can do this.", statusCode: StatusCodes.Status403Forbidden);
+        }
+
         var errors = AppSettingsService.Validate(request);
 
         if (errors.Count > 0)
