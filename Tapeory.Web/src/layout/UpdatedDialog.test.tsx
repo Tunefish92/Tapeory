@@ -103,7 +103,8 @@ describe("UpdatedDialog", () => {
     updatedTo("0.8.0", "0.7.1");
     render(<UpdatedDialog />);
 
-    await screen.findByRole("dialog");
+    // The dialog takes the focus and starts listening in the same effect, just after it shows.
+    await waitFor(() => expect(screen.getByRole("button", { name: "Got it" })).toHaveFocus());
     fireEvent.keyDown(window, { key: "Escape" });
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
