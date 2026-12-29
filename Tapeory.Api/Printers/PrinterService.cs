@@ -32,6 +32,7 @@ public sealed class PrinterService(AppDbContext db, TapeoryInstance instance)
         {
             Name = request.Name,
             Model = request.Model,
+            Description = Trimmed(request.Description),
             ConnectionType = ParseConnectionType(request.ConnectionType),
             Address = request.Address,
             Port = request.Port ?? 9100,
@@ -62,6 +63,7 @@ public sealed class PrinterService(AppDbContext db, TapeoryInstance instance)
 
         printer.Name = request.Name;
         printer.Model = request.Model;
+        printer.Description = request.Description is null ? printer.Description : Trimmed(request.Description);
         printer.ConnectionType = ParseConnectionType(request.ConnectionType);
         printer.Address = request.Address;
         printer.Port = request.Port ?? 9100;
@@ -149,6 +151,8 @@ public sealed class PrinterService(AppDbContext db, TapeoryInstance instance)
         Enum.TryParse<PrinterConnectionType>(value, true, out var parsed)
             ? parsed
             : throw new ArgumentException($"Unknown connection type '{value}'.");
+
+    private static string? Trimmed(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 
     /// <summary>A queue name only means something for a print server.</summary>
     private static string? QueueNameFor(string connectionType, string? queueName) =>

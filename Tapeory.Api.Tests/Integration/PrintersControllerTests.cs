@@ -97,6 +97,38 @@ public sealed class PrintersControllerTests(TapeoryWebApplicationFactory factory
     }
 
     [Fact]
+    public async Task Description_IsKeptWhenAnUpdateLeavesItOut_AndRemovedWhenEmpty()
+    {
+        var request = ValidIpPrinterRequest(UniqueName("Printer")) with { Description = "  Room 12, usually 12 mm tape.\nAsk Ada for more.  " };
+        var created = await (await _client.PostAsJsonAsync("/api/printers", request, JsonOptions)).Content.ReadFromJsonAsync<PrinterResponse>(JsonOptions);
+        Assert.Equal("Room 12, usually 12 mm tape.\nAsk Ada for more.", created!.Description);
+
+        async Task<string?> UpdateAsync(string? description)
+        {
+            var update = new UpdatePrinterRequest(
+                request.Name, request.Model, request.ConnectionType, request.Address, request.Port, null, null, null, null, true,
+                Description: description);
+            var response = await _client.PutAsJsonAsync($"/api/printers/{created.Id}", update, JsonOptions);
+            return (await response.Content.ReadFromJsonAsync<PrinterResponse>(JsonOptions))!.Description;
+        }
+
+        // As an app sends it that doesn't know descriptions yet.
+        Assert.Equal(created.Description, await UpdateAsync(null));
+        Assert.Equal("Moved to room 14", await UpdateAsync("Moved to room 14"));
+        Assert.Null(await UpdateAsync(""));
+    }
+
+    [Fact]
+    public async Task CreatePrinter_ReturnsBadRequest_ForATooLongDescription()
+    {
+        var request = ValidIpPrinterRequest(UniqueName("Printer")) with { Description = new string('x', 2001) };
+
+        var response = await _client.PostAsJsonAsync("/api/printers", request, JsonOptions);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
     public async Task GetModels_ListsTheSupportedBrotherModels()
     {
         var models = await _client.GetFromJsonAsync<List<PrinterModelResponse>>("/api/printers/models", JsonOptions);

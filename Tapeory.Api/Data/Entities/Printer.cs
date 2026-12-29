@@ -8,6 +8,9 @@ public sealed class Printer
 
     public string? Model { get; set; }
 
+    /// <summary>For the people who print: where it stands, what it is for, which tape it usually holds.</summary>
+    public string? Description { get; set; }
+
     public PrinterConnectionType ConnectionType { get; set; }
 
     public string? Address { get; set; }

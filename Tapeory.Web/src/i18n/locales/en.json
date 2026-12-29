@@ -581,6 +581,8 @@
     "testPrintSizeHint": "Only used by the Test Print button; print jobs use the template’s size. Leave it empty to use the tape the printer reports.",
     "portHint": "Raw printing port, usually 9100.",
     "portHintIpp": "IPP port, usually 631.",
+    "description": "Description",
+    "descriptionHint": "What it is for, where it stands, which tape it usually holds. Everyone who can print sees it.",
     "enabled": "Enabled",
     "loading": "Loading printers…",
     "empty": "No printers configured yet.",

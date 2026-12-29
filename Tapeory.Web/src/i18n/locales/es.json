@@ -595,6 +595,8 @@
     "testPrintSizeHint": "Solo lo usa el botón Impresión de prueba; los trabajos de impresión usan el tamaño de la plantilla. Déjalo vacío para usar la cinta que indica la impresora.",
     "portHint": "Puerto de impresión raw, normalmente 9100.",
     "portHintIpp": "Puerto IPP, normalmente 631.",
+    "description": "Descripción",
+    "descriptionHint": "Para qué sirve, dónde está, qué cinta suele llevar. La ve cualquiera que pueda imprimir.",
     "enabled": "Habilitada",
     "loading": "Cargando impresoras…",
     "empty": "Todavía no hay impresoras configuradas.",

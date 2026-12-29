@@ -33,5 +33,6 @@ public static class PrinterMapper
         printer.CreatedAt,
         printer.UpdatedAt,
         printer.ComputerName,
-        instance?.Owns(printer.InstanceId) ?? true);
+        instance?.Owns(printer.InstanceId) ?? true,
+        printer.Description);
 }

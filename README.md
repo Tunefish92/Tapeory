@@ -309,8 +309,10 @@ language, theme, units, and the default printer.
 
 ## Printers
 
-Add printers on the **Printers** page, then pick one when printing. Tapeory prints on Brother
-P-touch (PT) and QL label printers; [docs/printers.md](docs/printers.md) lists every supported
+Add printers on the **Printers** page, then pick one when printing. A description, such as where
+the printer stands and which tape it usually holds, shows below it in the print forms.
+
+Tapeory prints on Brother P-touch (PT) and QL label printers; [docs/printers.md](docs/printers.md) lists every supported
 model and how to connect it. Choose the model from the list so Tapeory knows its print head,
 media, resolutions and cutting options; USB-only models print from the computer they're plugged
 into (see below) or through a CUPS server.

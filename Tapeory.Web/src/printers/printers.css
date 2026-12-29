@@ -22,6 +22,11 @@
   color: var(--color-text-muted);
 }
 
+.printer-form__description {
+  min-height: 4.5rem;
+  resize: vertical;
+}
+
 .printer-form__note {
   margin: 0;
   padding: 0.6rem 0.8rem;
@@ -188,6 +193,15 @@
 
 /* Label/value rows; long values are cut with an ellipsis (the full text is in the tooltip), so
    every card keeps the same height. */
+.printer-card__description {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+  /* The line breaks as typed. */
+  white-space: pre-line;
+}
+
 .printer-card__details {
   display: flex;
   flex-direction: column;
