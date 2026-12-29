@@ -173,6 +173,22 @@ export async function listUsbPrinters(): Promise<UsbPrinterInfo[]> {
   return parseJsonOrThrow(response);
 }
 
+/** A label printer that answered on the server's local network. */
+export interface NetworkPrinterInfo {
+  name: string;
+  model: string;
+  address: string;
+  port: number;
+  /** Its name on the network, which tells printers of the same model apart. */
+  hostName: string | null;
+}
+
+/** Takes a few seconds, the time the printers get to answer. */
+export async function findNetworkPrinters(): Promise<NetworkPrinterInfo[]> {
+  const response = await fetch(`${API_BASE_URL}/printers/network`);
+  return parseJsonOrThrow(response);
+}
+
 export async function listPrinterModels(): Promise<PrinterModelResponse[]> {
   const response = await fetch(`${API_BASE_URL}/printers/models`);
   return parseJsonOrThrow(response);

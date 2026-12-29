@@ -8,8 +8,9 @@ Tapeory's model table (`Tapeory.Api/Printing/BrotherCatalog.cs`): 34 are support
 
 **How to connect**
 
-- **Network:** add the printer with its IP address or hostname; Tapeory prints to its raw port
-  (usually 9100) and reads its status over SNMP.
+- **Network:** add the printer with its IP address or hostname, or let the web app find it (**Find
+  printers on the network**); Tapeory prints to its raw port (usually 9100) and reads its status
+  over SNMP.
 - **USB (or Bluetooth) models:** connect the printer to a machine running CUPS, create a raw queue
   for it, and add that CUPS server in Tapeory as a *print server* with the queue name. When the
   queue prints to the printer's network address, Tapeory also reads its status over SNMP.

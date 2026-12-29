@@ -33,6 +33,36 @@
   line-height: 1.5;
 }
 
+.printer-search__button {
+  align-self: flex-start;
+}
+
+.printer-search__results {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0.3rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.printer-search__results button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  width: 100%;
+  height: auto;
+  border-radius: var(--r-md);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.printer-search__results button[aria-pressed="true"] {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
 /* The form's sections sit side by side on wide screens and stack on narrow ones. */
 .printer-form__sections {
   display: grid;

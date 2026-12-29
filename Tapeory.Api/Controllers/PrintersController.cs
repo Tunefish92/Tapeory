@@ -4,6 +4,7 @@ using Tapeory.Api.Printing;
 using Tapeory.Api.Rendering;
 using Tapeory.Api.Auth;
 using Tapeory.Api.Instances;
+using Tapeory.Api.Printing.Network;
 using Tapeory.Api.Printing.Usb;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -20,7 +21,8 @@ public sealed class PrintersController(
     IppClient ipp,
     LabelRenderer renderer,
     TapeoryInstance instance,
-    IUsbPrinterPort usb) : ControllerBase
+    IUsbPrinterPort usb,
+    INetworkPrinterSearch networkSearch) : ControllerBase
 {
     private const int MaxNameLength = 200;
     private const int MaxQueueNameLength = 127;
@@ -36,6 +38,13 @@ public sealed class PrintersController(
     /// Windows), for the printer form.</summary>
     [HttpGet("usb")]
     public IActionResult ListUsbPrinters() => Ok(usb.List());
+
+    /// <summary>Label printers that answer on the server's local network, for the printer form.
+    /// Takes a few seconds, the time printers get to answer.</summary>
+    [HttpGet("network")]
+    [Authorize(Policy = AuthPolicies.AdminOrOpen)]
+    public async Task<IActionResult> FindNetworkPrinters(CancellationToken cancellationToken) =>
+        Ok(await networkSearch.FindAsync(cancellationToken));
 
     /// <summary>The margins of a label of this size that can't be printed on, for the editor's
     /// overlay. They belong to the tape or roll (<paramref name="media"/>, or the one of this

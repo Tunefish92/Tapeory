@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Tapeory.Api.Printing;
+using Tapeory.Api.Printing.Network;
 using Tapeory.Api.Printing.Usb;
 using Testcontainers.MySql;
 
@@ -81,6 +82,7 @@ public sealed class TapeoryWebApplicationFactory : WebApplicationFactory<Program
         {
             services.AddSingleton<IPrinterStatusReader>(PrinterStatus);
             services.AddSingleton<IUsbPrinterPort>(UsbPort);
+            services.AddSingleton<INetworkPrinterSearch>(new FakeNetworkSearch());
             services.AddSingleton(new IppClient(new HttpClient(PrintServer)));
             services.AddSingleton(provider => new BrotherPrinterDriver(
                 provider.GetRequiredService<PrinterRawSocketSender>(),
@@ -94,6 +96,14 @@ public sealed class TapeoryWebApplicationFactory : WebApplicationFactory<Program
                 TimeoutPerLabel = TimeSpan.Zero
             });
         });
+    }
+
+    /// <summary>One printer on the network, so that tests don't ask the real one.</summary>
+    private sealed class FakeNetworkSearch : INetworkPrinterSearch
+    {
+        public Task<IReadOnlyList<NetworkPrinterInfo>> FindAsync(CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<NetworkPrinterInfo>>(
+                [new("Brother PT-P950NW", "PT-P950NW", "192.0.2.20", 9100, "BRN001122334455")]);
     }
 
     /// <summary>The (fake) USB printers on "this computer", and what was sent to them.</summary>

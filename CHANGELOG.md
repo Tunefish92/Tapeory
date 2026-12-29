@@ -8,6 +8,12 @@ versions may include breaking changes.
 
 ## [Unreleased]
 
+### Added
+- Web app: **Find printers on the network** in the printer form lists the label printers that answer
+  on the server's local network. Choosing one fills in its model, address, port and name, and
+  printers already added are marked. In a Docker container it needs the host's network. The API has
+  it as `GET /api/printers/network`.
+
 ## [0.7.2] - 2026-12-28
 
 ### Changed
