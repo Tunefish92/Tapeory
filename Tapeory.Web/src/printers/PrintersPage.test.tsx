@@ -63,6 +63,28 @@ describe("PrintersPage", () => {
     expect(screen.getByText(/192\.168\.1\.50:9100/)).toBeInTheDocument();
   });
 
+  it("shows a printer's description, and sends it when the printer is saved", async () => {
+    const printer = { ...printerA, description: "Room 12, usually 12 mm tape" };
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => jsonResponse([printer]));
+    vi.stubGlobal("fetch", fetchMock);
+
+    renderPage();
+
+    expect(await screen.findByText("Room 12, usually 12 mm tape")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    const field = screen.getByLabelText("Description");
+    expect(field).toHaveValue("Room 12, usually 12 mm tape");
+
+    fireEvent.change(field, { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save Changes" }));
+
+    await waitFor(() => expect(fetchMock.mock.calls.some(([, init]) => init?.method === "PUT")).toBe(true));
+    const [, init] = fetchMock.mock.calls.find(([, call]) => call?.method === "PUT")!;
+    // Empty, not left out: that would keep the old one.
+    expect(JSON.parse(init!.body as string).description).toBe("");
+  });
+
   it("shows an error message when the request fails", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse(null, false, 500)));
 

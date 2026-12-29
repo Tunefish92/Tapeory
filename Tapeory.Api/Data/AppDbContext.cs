@@ -195,6 +195,7 @@ public class AppDbContext : DbContext
         {
             entity.Property(printer => printer.Name).HasMaxLength(200);
             entity.Property(printer => printer.Model).HasMaxLength(200);
+            entity.Property(printer => printer.Description).HasColumnType("text");
             entity.Property(printer => printer.Address).HasMaxLength(255);
             entity.Property(printer => printer.PrintServerAddress).HasMaxLength(255);
             entity.Property(printer => printer.QueueName).HasMaxLength(127);

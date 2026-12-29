@@ -595,6 +595,8 @@
     "testPrintSizeHint": "Utilisé uniquement par le bouton « Impression de test » ; les tâches d’impression utilisent la taille du modèle. Laissez vide pour utiliser le ruban signalé par l’imprimante.",
     "portHint": "Port d’impression brute, généralement 9100.",
     "portHintIpp": "Port IPP, généralement 631.",
+    "description": "Description",
+    "descriptionHint": "À quoi elle sert, où elle se trouve, quel ruban elle contient d’habitude. Toute personne pouvant imprimer la voit.",
     "enabled": "Activée",
     "loading": "Chargement des imprimantes…",
     "empty": "Aucune imprimante configurée pour l’instant.",

@@ -581,6 +581,8 @@
     "testPrintSizeHint": "Wird nur für die Schaltfläche „Testdruck“ verwendet; Druckaufträge nutzen die Größe der Vorlage. Leer lassen, um das Band zu verwenden, das der Drucker meldet.",
     "portHint": "Port für Rohdruck, meist 9100.",
     "portHintIpp": "IPP-Port, meist 631.",
+    "description": "Beschreibung",
+    "descriptionHint": "Wofür er da ist, wo er steht, welches Band meistens eingelegt ist. Alle, die drucken können, sehen das.",
     "enabled": "Aktiviert",
     "loading": "Drucker werden geladen…",
     "empty": "Noch keine Drucker konfiguriert.",

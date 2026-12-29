@@ -8,6 +8,12 @@ versions may include breaking changes.
 
 ## [Unreleased]
 
+### Added
+- Web app: a printer can have a **description**: what it is for, where it stands, or which tape it
+  usually holds. It shows on the Printers page and below the printer in the print forms, and the
+  API has it as `description`. The desktop app doesn't show it yet, and keeps it when it saves a
+  printer.
+
 ## [0.7.2] - 2026-12-28
 
 ### Changed

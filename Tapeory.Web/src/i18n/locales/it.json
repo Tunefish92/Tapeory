@@ -595,6 +595,8 @@
     "testPrintSizeHint": "Usato solo dal pulsante Stampa di prova; i lavori di stampa usano la dimensione del modello. Lascia vuoto per usare il nastro segnalato dalla stampante.",
     "portHint": "Porta di stampa raw, di solito 9100.",
     "portHintIpp": "Porta IPP, di solito 631.",
+    "description": "Descrizione",
+    "descriptionHint": "A cosa serve, dove si trova, quale nastro contiene di solito. La vede chiunque possa stampare.",
     "enabled": "Abilitata",
     "loading": "Caricamento delle stampanti…",
     "empty": "Nessuna stampante configurata.",

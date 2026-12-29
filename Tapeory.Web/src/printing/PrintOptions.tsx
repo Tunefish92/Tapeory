@@ -178,6 +178,9 @@ export function PrintOptionsFields({ options }: { options: ReturnType<typeof use
           <option value={MANUAL_PRINTER_OPTION}>{t("printing.printTemplate.manualOption")}</option>
         </select>
       </label>
+      {selectedPrinter?.description && (
+        <p className="print-form__hint print-form__printer-description">{selectedPrinter.description}</p>
+      )}
 
       {resolutions.length > 0 && (
         <label className="properties-field">
