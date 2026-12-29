@@ -47,6 +47,8 @@ public sealed class BrotherPrinterDriver(
 
     public TimeSpan TimeoutPerLabel { get; init; } = TimeSpan.FromSeconds(3);
 
+    private TimeSpan Timeout(IReadOnlyList<SKBitmap> labels) => BaseTimeout + TimeoutPerLabel * labels.Count;
+
     public async Task<PrintOutcome> PrintAsync(
         Printer printer,
         IReadOnlyList<SKBitmap> labels,
@@ -71,10 +73,12 @@ public sealed class BrotherPrinterDriver(
         var model = BrotherCatalog.Find(printer.Model);
         var data = BrotherRasterEncoder.Encode(labels, model, media, resolution.Quality == PrintQuality.High, cutMode);
 
+        var labelCount = BrotherRasterEncoder.PrintedLabels(labels.Count, media, cutMode);
+
         if (printer is { ConnectionType: PrinterConnectionType.PrintServer, QueueName: { } queue })
         {
             var queueUri = IppClient.QueueUri(target.Host, target.Port, queue);
-            return await PrintViaIppAsync(queueUri, data, labels.Count, media, onStage, cancellationToken);
+            return await PrintViaIppAsync(queueUri, data, labelCount, Timeout(labels), media, onStage, cancellationToken);
         }
 
         var before = await statusReader.ReadAsync(target.Host, cancellationToken);
@@ -100,7 +104,7 @@ public sealed class BrotherPrinterDriver(
         }
 
         await onStage(PrintStage.Printing);
-        return await WaitUntilPrintedAsync(target.Host, before, labels.Count, media, cancellationToken);
+        return await WaitUntilPrintedAsync(target.Host, before, labelCount, Timeout(labels), media, cancellationToken);
     }
 
     /// <summary>
@@ -134,7 +138,8 @@ public sealed class BrotherPrinterDriver(
         }
 
         await onStage(PrintStage.Sending);
-        var result = await usb.PrintAsync(printer.UsbIdentifier, data, labels.Count, cancellationToken);
+        var labelCount = BrotherRasterEncoder.PrintedLabels(labels.Count, media, cutMode);
+        var result = await usb.PrintAsync(printer.UsbIdentifier, data, labelCount, cancellationToken);
 
         return !result.IsSuccess ? PrintOutcome.Failure(result.ErrorMessage ?? "Could not send to the printer.")
             : result.Confirmed ? PrintOutcome.Printed()
@@ -158,7 +163,7 @@ public sealed class BrotherPrinterDriver(
     /// Without that, CUPS's own job state decides.
     /// </summary>
     private async Task<PrintOutcome> PrintViaIppAsync(
-        Uri queueUri, byte[] data, int labelCount, BrotherMedia media,
+        Uri queueUri, byte[] data, int labelCount, TimeSpan timeout, BrotherMedia media,
         Func<PrintStage, Task> onStage, CancellationToken cancellationToken)
     {
         try
@@ -196,7 +201,7 @@ public sealed class BrotherPrinterDriver(
             }
 
             await onStage(PrintStage.Printing);
-            var deadline = DateTimeOffset.UtcNow + BaseTimeout + TimeoutPerLabel * labelCount;
+            var deadline = DateTimeOffset.UtcNow + timeout;
 
             while (DateTimeOffset.UtcNow < deadline)
             {
@@ -212,7 +217,7 @@ public sealed class BrotherPrinterDriver(
                         // CUPS has handed the job over; the printer's counter says when it's out.
                         return before is null
                             ? PrintOutcome.Printed()
-                            : await WaitUntilPrintedAsync(printerHost!, before, labelCount, media, cancellationToken);
+                            : await WaitUntilPrintedAsync(printerHost!, before, labelCount, timeout, media, cancellationToken);
                     case IppJobCanceled or IppJobAborted:
                         return PrintOutcome.Failure($"The print server stopped the job: {message}.");
                     case IppJobStopped:
@@ -262,9 +267,9 @@ public sealed class BrotherPrinterDriver(
     private const int IppJobCompleted = 9;
 
     private async Task<PrintOutcome> WaitUntilPrintedAsync(
-        string host, PrinterStatusSnapshot before, int labelCount, BrotherMedia media, CancellationToken cancellationToken)
+        string host, PrinterStatusSnapshot before, int labelCount, TimeSpan timeout, BrotherMedia media, CancellationToken cancellationToken)
     {
-        var deadline = DateTimeOffset.UtcNow + BaseTimeout + TimeoutPerLabel * labelCount;
+        var deadline = DateTimeOffset.UtcNow + timeout;
         var seenPrinting = false;
         PrinterStatusSnapshot? last = null;
 
