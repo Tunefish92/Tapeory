@@ -75,7 +75,7 @@ public sealed class BrotherPrinterDriverTests : IDisposable
         };
 
     private async Task<(PrintOutcome Outcome, List<PrintStage> Stages)> PrintAsync(
-        IPrinterStatusReader status, int copies = 1, Printer? printer = null, IppClient? ipp = null)
+        IPrinterStatusReader status, int copies = 1, Printer? printer = null, IppClient? ipp = null, CutMode cutMode = CutMode.AutoCut)
     {
         var stages = new List<PrintStage>();
         var outcome = await Driver(status, ipp).PrintAsync(
@@ -83,7 +83,7 @@ public sealed class BrotherPrinterDriverTests : IDisposable
             Enumerable.Repeat(_label, copies).ToList(),
             BrotherCatalog.Find("PT-P750W").Media.Single(media => media.Id == "tze-9"),
             PrinterCapabilities.Standard,
-            CutMode.AutoCut,
+            cutMode,
             stage =>
             {
                 stages.Add(stage);
@@ -102,6 +102,24 @@ public sealed class BrotherPrinterDriverTests : IDisposable
         Assert.True(outcome.IsSuccess);
         Assert.True(outcome.Confirmed);
         Assert.Equal([PrintStage.Sending, PrintStage.Printing], stages);
+    }
+
+    /// <summary>They print as one long label, and the printer counts it as one.</summary>
+    [Fact]
+    public async Task Print_IsConfirmed_WhenLabelsWithCutMarksCountAsOne()
+    {
+        var (outcome, _) = await PrintAsync(
+            new ScriptedStatusReader(Idle(100), Busy(100), Busy(101), Idle(101)), copies: 2, cutMode: CutMode.CutMarks);
+
+        Assert.True(outcome.IsSuccess);
+        Assert.True(outcome.Confirmed);
+
+        var usb = new ScriptedUsbPort(null, Tapeory.Api.Printing.Usb.UsbPrintResult.Printed());
+        await PrintOverUsbAsync(usb, copies: 2, cutMode: CutMode.CutMarks);
+        Assert.Equal(1, Assert.Single(usb.Jobs).Labels);
+
+        var dieCut = BrotherCatalog.Find("QL-820NWB").Media.First(media => media.IsDieCut);
+        Assert.Equal(2, BrotherRasterEncoder.PrintedLabels(2, dieCut, CutMode.CutMarks));
     }
 
     [Fact]
@@ -135,7 +153,7 @@ public sealed class BrotherPrinterDriverTests : IDisposable
         }
     }
 
-    private async Task<PrintOutcome> PrintOverUsbAsync(ScriptedUsbPort port, int copies = 1)
+    private async Task<PrintOutcome> PrintOverUsbAsync(ScriptedUsbPort port, int copies = 1, CutMode cutMode = CutMode.AutoCut)
     {
         var driver = new BrotherPrinterDriver(
             new PrinterRawSocketSender(), new ScriptedStatusReader([null]), new IppClient(new HttpClient()),
@@ -146,7 +164,7 @@ public sealed class BrotherPrinterDriverTests : IDisposable
             Enumerable.Repeat(_label, copies).ToList(),
             BrotherCatalog.Find("PT-P750W").Media.Single(media => media.Id == "tze-9"),
             PrinterCapabilities.Standard,
-            CutMode.AutoCut,
+            cutMode,
             _ => Task.CompletedTask,
             CancellationToken.None);
     }

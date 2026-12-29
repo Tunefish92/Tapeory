@@ -39,6 +39,11 @@ public static class BrotherRasterEncoder
             : EncodePt(labels, model, media, highResolution && model.HighResolution, cutMode);
     }
 
+    /// <summary>How many labels the printer counts in this job: with cut marks, all of them are one
+    /// (except on die-cut labels).</summary>
+    public static int PrintedLabels(int labels, BrotherMedia media, CutMode cutMode) =>
+        cutMode == CutMode.CutMarks && !media.IsDieCut ? 1 : labels;
+
     private static byte[] EncodePt(
         IReadOnlyList<SKBitmap> labels, BrotherModel model, BrotherMedia media, bool highResolution, CutMode cutMode)
     {

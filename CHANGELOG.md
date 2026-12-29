@@ -8,6 +8,10 @@ versions may include breaking changes.
 
 ## [Unreleased]
 
+### Fixed
+- Several labels with cut marks were reported as failed, with a wait of half a minute, although they
+  had printed: the printer counts them as one label.
+
 ## [0.7.2] - 2026-12-28
 
 ### Changed
