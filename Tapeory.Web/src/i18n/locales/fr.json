@@ -206,6 +206,7 @@
       "width": "Largeur (mm)",
       "height": "Hauteur (mm)",
       "fontSize": "Taille de police (pt)",
+      "maxFontSize": "Taille de police maximale (pt)",
       "fontFamily": "Police",
       "bold": "Gras",
       "align": "Alignement",

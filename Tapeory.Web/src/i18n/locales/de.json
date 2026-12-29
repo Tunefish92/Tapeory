@@ -205,6 +205,7 @@
       "width": "Breite (mm)",
       "height": "Höhe (mm)",
       "fontSize": "Schriftgröße (pt)",
+      "maxFontSize": "Größte Schriftgröße (pt)",
       "fontFamily": "Schriftart",
       "bold": "Fett",
       "align": "Ausrichtung",

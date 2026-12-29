@@ -65,6 +65,20 @@ describe("PropertiesPanel", () => {
     expect(sections).toEqual(["Content", "Font", "Size and position", "Text fitting and options"]);
   });
 
+  it.each(["shrink", "wrap"] as const)("calls the font size the largest one when the text may get smaller (%s)", (fit) => {
+    render(
+      <PropertiesPanel
+        object={createTextObject({ text: "Hello", fit })}
+        onChange={vi.fn()}
+        onDelete={vi.fn()}
+        onDuplicate={vi.fn()}
+        onReorder={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByLabelText("Largest font size (pt)")).toBeInTheDocument();
+  });
+
   it("edits a dynamic field's name, label, default value, and required flag", () => {
     const onChange = vi.fn();
     const object = createDynamicFieldObject({ fieldName: "sku", label: "SKU", required: true });
