@@ -97,7 +97,10 @@ public sealed class DatabaseConfigStore
         {
             DataSource = SqlitePath,
             // Waits this long for another connection's write to finish instead of failing.
-            DefaultTimeout = 30
+            DefaultTimeout = 30,
+            // Without it, a Linux distribution's SQLite, unlike the bundled one, leaves behind what
+            // should be deleted along with something else.
+            ForeignKeys = true
         }.ToString());
 
     private void Write(Action<Stream> write)

@@ -8,6 +8,10 @@ versions may include breaking changes.
 
 ## [Unreleased]
 
+### Fixed
+- With SQLite from the system (`UseSystemLibraries`), deleting an account left its bulk print
+  profiles in the database.
+
 ## [0.7.2] - 2026-12-28
 
 ### Changed

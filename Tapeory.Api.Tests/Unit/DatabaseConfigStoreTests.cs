@@ -1,4 +1,5 @@
 using Tapeory.Api.Setup;
+using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
@@ -46,6 +47,14 @@ public sealed class DatabaseConfigStoreTests : IDisposable
         Assert.Equal("tapeory", parsed.Database);
         Assert.Equal("tapeory", parsed.UserID);
         Assert.Equal("p;ss=\"word'", parsed.Password);
+    }
+
+    [Fact]
+    public void Sqlite_KeepsToForeignKeys_WhateverTheLibrarysDefault()
+    {
+        var store = CreateStore(database: "sqlite");
+
+        Assert.True(new SqliteConnectionStringBuilder(store.ConnectionString).ForeignKeys);
     }
 
     [Fact]
