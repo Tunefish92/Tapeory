@@ -206,6 +206,7 @@
       "width": "Ancho (mm)",
       "height": "Alto (mm)",
       "fontSize": "Tamaño de fuente (pt)",
+      "maxFontSize": "Tamaño máximo de fuente (pt)",
       "fontFamily": "Familia de fuente",
       "bold": "Negrita",
       "align": "Alineación",

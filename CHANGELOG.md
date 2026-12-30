@@ -8,6 +8,10 @@ versions may include breaking changes.
 
 ## [Unreleased]
 
+### Fixed
+- The editor shows a name for the font size of a text that shrinks or wraps, instead of
+  `editor.properties.maxFontSize`.
+
 ## [0.7.2] - 2026-12-28
 
 ### Changed

@@ -206,6 +206,7 @@
       "width": "Larghezza (mm)",
       "height": "Altezza (mm)",
       "fontSize": "Dimensione carattere (pt)",
+      "maxFontSize": "Dimensione massima carattere (pt)",
       "fontFamily": "Famiglia di caratteri",
       "bold": "Grassetto",
       "align": "Allineamento",
