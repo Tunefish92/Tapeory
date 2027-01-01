@@ -23,7 +23,7 @@ public sealed class AppSettingsService(AppDbContext db)
     public const string UnitKey = "ui.unit";
     public const string PreReleasesKey = "updates.preReleases";
 
-    public static readonly IReadOnlyList<string> Languages = ["en", "de", "it", "fr", "es"];
+    public static readonly IReadOnlyList<string> Languages = ["en", "de", "it", "fr", "es", "zh"];
     public static readonly IReadOnlyList<string> Themes = ["light", "dark", "system"];
     public static readonly IReadOnlyList<string> Units = ["mm", "inch"];
 

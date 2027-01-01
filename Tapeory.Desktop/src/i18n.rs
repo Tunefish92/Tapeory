@@ -7,14 +7,15 @@ use std::sync::{OnceLock, RwLock};
 
 use serde_json::Value;
 
-pub const LANGUAGES: [(&str, &str); 5] = [("de", "Deutsch"), ("en", "English"), ("es", "Español"), ("fr", "Français"), ("it", "Italiano")];
+pub const LANGUAGES: [(&str, &str); 6] = [("de", "Deutsch"), ("en", "English"), ("es", "Español"), ("fr", "Français"), ("it", "Italiano"), ("zh", "简体中文")];
 
-const SOURCES: [(&str, &str); 5] = [
+const SOURCES: [(&str, &str); 6] = [
     ("en", include_str!("../../Tapeory.Web/src/i18n/locales/en.json")),
     ("de", include_str!("../../Tapeory.Web/src/i18n/locales/de.json")),
     ("es", include_str!("../../Tapeory.Web/src/i18n/locales/es.json")),
     ("fr", include_str!("../../Tapeory.Web/src/i18n/locales/fr.json")),
     ("it", include_str!("../../Tapeory.Web/src/i18n/locales/it.json")),
+    ("zh", include_str!("../../Tapeory.Web/src/i18n/locales/zh.json")),
 ];
 
 struct Catalog {
@@ -119,6 +120,11 @@ mod tests {
         assert_eq!(tf("printing.printJobsList.itemsCount", &[("count", "1")]), "1 item");
         assert_eq!(tf("printing.printJobsList.itemsCount", &[("count", "3")]), "3 items");
         assert_eq!(t("no.such.key"), "no.such.key");
+
+        set_language("zh");
+        assert_eq!(t("nav.settings"), "设置");
+        assert_eq!(tf("printing.printJobsList.itemsCount", &[("count", "1")]), "1 项");
+        assert_eq!(tf("printing.printJobsList.itemsCount", &[("count", "3")]), "3 项");
 
         set_language("de");
         assert_ne!(t("nav.settings"), "Settings");

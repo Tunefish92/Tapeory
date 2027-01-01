@@ -17,6 +17,7 @@ const LANGUAGE_NAMES: Record<SupportedLanguage, string> = {
   it: "Italiano",
   es: "Español",
   fr: "Français",
+  zh: "简体中文",
 };
 
 // Alphabetically by the language's own name.

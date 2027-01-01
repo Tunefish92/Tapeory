@@ -51,6 +51,11 @@ describe("document language", () => {
     expect(document.documentElement.lang).toBe("de");
     expect(document.documentElement.dir).toBe("ltr");
 
+    await i18n.changeLanguage("zh");
+    expect(document.documentElement.lang).toBe("zh");
+    expect(i18n.t("printing.printJobsList.itemsCount", { count: 1 })).toBe("1 项");
+    expect(i18n.t("printing.printJobsList.itemsCount", { count: 3 })).toBe("3 项");
+
     await i18n.changeLanguage("en");
   });
 });

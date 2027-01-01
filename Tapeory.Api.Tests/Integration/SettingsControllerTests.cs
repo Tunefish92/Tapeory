@@ -74,6 +74,7 @@ public sealed class SettingsControllerTests(TapeoryWebApplicationFactory factory
     [Theory]
     [InlineData("fr")]
     [InlineData("es")]
+    [InlineData("zh")]
     public async Task Update_AcceptsEverySupportedLanguage(string language)
     {
         var response = await _client.PutAsJsonAsync("/api/settings", new { language });
