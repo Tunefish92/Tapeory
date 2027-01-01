@@ -6,8 +6,9 @@ import de from "./locales/de.json";
 import it from "./locales/it.json";
 import es from "./locales/es.json";
 import fr from "./locales/fr.json";
+import zh from "./locales/zh.json";
 
-export const SUPPORTED_LANGUAGES = ["en", "de", "it", "fr", "es"] as const;
+export const SUPPORTED_LANGUAGES = ["en", "de", "it", "fr", "es", "zh"] as const;
 export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number];
 
 void i18n
@@ -20,6 +21,7 @@ void i18n
       it: { translation: it },
       es: { translation: es },
       fr: { translation: fr },
+      zh: { translation: zh },
     },
     fallbackLng: "en",
     supportedLngs: SUPPORTED_LANGUAGES,

@@ -8,6 +8,9 @@ versions may include breaking changes.
 
 ## [Unreleased]
 
+### Added
+- Simplified Chinese for the web and desktop interfaces.
+
 ## [0.7.2] - 2026-12-28
 
 ### Changed

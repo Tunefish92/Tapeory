@@ -102,7 +102,7 @@ upload, and print job stays with you.
 - Dashboard with usage statistics
 - Update check: the About page shows when a newer release is out on GitHub, and links to the
   project and its issues
-- 5 UI languages: English, German, French, Italian, and Spanish
+- 6 UI languages: English, German, French, Italian, Spanish, and Simplified Chinese
 - Light, dark, or system theme; millimetres or inches
 - Runs on `linux/amd64` and `linux/arm64`, with an Unraid Community Applications template
 
@@ -132,7 +132,7 @@ On first start, Tapeory asks where to keep your data:
 
 The app has the same features as the web app (label editor, `.lbx` import, printing, print
 history, printers, backups, statistics, accounts) plus printing to **USB printers** plugged into
-the computer. It is available in the same five languages, in light and dark. The editor draws
+the computer. It is available in the same six languages, in light and dark. The editor draws
 with the same font files the printed label is rendered with, so what you see is what prints.
 Tested on Ubuntu 22.04 and 24.04, Debian 12, Fedora, openSUSE Tumbleweed and Arch.
 

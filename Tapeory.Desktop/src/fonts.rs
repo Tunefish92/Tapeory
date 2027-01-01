@@ -61,6 +61,13 @@ impl Fonts {
     pub fn install_interface(&mut self, ctx: &egui::Context) {
         let mut definitions = FontDefinitions::default();
 
+        // Add the Chinese UI glyphs before the named families copy the fallback list.
+        let chinese = include_bytes!("../assets/fonts/NotoSansSC-UI.ttf");
+        definitions.font_data.insert("zh-ui".into(), Arc::new(FontData::from_static(chinese)));
+        for faces in definitions.families.values_mut() {
+            faces.push("zh-ui".into());
+        }
+
         for (name, bytes) in INTERFACE_FACES {
             definitions.font_data.insert(name.into(), Arc::new(FontData::from_static(bytes)));
             if let Some(height) = content_height(bytes) {
