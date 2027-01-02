@@ -561,7 +561,7 @@
       "single": "Etichetta singola",
       "singleHint": "Inserisci i valori di un'etichetta",
       "bulk": "Stampa in serie",
-      "bulkHint": "Scrivi, incolla o importa più etichette",
+      "bulkHint": "Un’etichetta per riga",
       "bulkNeedsFields": "La stampa in serie richiede un modello con campi."
     }
   },

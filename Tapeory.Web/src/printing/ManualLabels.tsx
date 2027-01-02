@@ -38,9 +38,14 @@ export function ManualLabels({ fields, draft, onChange, onCheck }: Props) {
   let invalid = false;
   const tableRows = draft.map((cells, row) => {
     const used = fields.some((_, i) => cells[i]?.trim());
-    const quantity = parseQuantity(cells[fields.length]);
+    const copiesText = cells[fields.length]?.trim() ?? "";
+    // Only decimal digits in the grid: a pasted product code like 1E2 is not 100 copies.
+    const quantity = /^\d*$/.test(copiesText)
+      ? parseQuantity(copiesText)
+      : { quantity: 1, quantityError: true };
+    const value = (i: number) => cells[i] || fields[i].defaultValue || "";
     if (used) {
-      const values = Object.fromEntries(fields.map((field, i) => [field.name, cells[i] ?? ""]));
+      const values = Object.fromEntries(fields.map((field, i) => [field.name, value(i)]));
       labels.push({ fileRow: row + 1, values, ...quantity });
     }
 
@@ -49,7 +54,7 @@ export function ManualLabels({ fields, draft, onChange, onCheck }: Props) {
         <th scope="row">{row + 1}</th>
         {columns.map((name, col) => {
           const copies = col === fields.length;
-          const missing = !copies && fields[col].required && !cells[col]?.trim();
+          const missing = !copies && fields[col].required && !value(col).trim();
           const error = used && (copies ? quantity.quantityError : missing);
           if (error) invalid = true;
           return (
@@ -61,7 +66,7 @@ export function ManualLabels({ fields, draft, onChange, onCheck }: Props) {
                   aria-invalid={error}
                   inputMode={copies ? "numeric" : "text"}
                   autoComplete="off"
-                  placeholder={copies ? "1" : fields[col].required ? t("editor.properties.required") : ""}
+                  placeholder={copies ? "1" : fields[col].defaultValue || (fields[col].required ? t("editor.properties.required") : "")}
                   value={cells[col] ?? ""}
                   onKeyDown={(event) => {
                     if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
@@ -77,8 +82,8 @@ export function ManualLabels({ fields, draft, onChange, onCheck }: Props) {
                     const text = event.clipboardData.getData("text/plain");
                     if (!/[\r\n\t]/.test(text)) return;
                     event.preventDefault();
-                    const lines = text.replace(/\r\n?/g, "\n").replace(/\n$/, "").split("\n");
-                    write(row, col, lines.map((line) => line.split("\t")));
+                    const lines = text.replace(/\r\n?/g, "\n").replace(/\n$/, "").split("\n", MAX_ROWS + 1);
+                    write(row, col, lines.map((line) => line.split("\t", columns.length + 1)));
                   }}
                 />
               </label>

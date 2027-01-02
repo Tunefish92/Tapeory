@@ -382,6 +382,7 @@ function BulkWizard({ templateId }: { templateId: number }) {
   async function checkLabels(labels: BulkRow[], backTo: "match" | "file") {
     const abort = new AbortController();
     checkAbort.current = abort;
+    setPreviewUrl(null);
     setTicked([]);
     setPage(0);
     setError(null);
@@ -446,13 +447,15 @@ function BulkWizard({ templateId }: { templateId: number }) {
     const cache = previews.current;
 
     async function load(index: number): Promise<string | null> {
-      if (index < 0 || index >= rows.length) return null;
+      if (cancelled || index < 0 || index >= rows.length) return null;
       const known = cache.get(index);
       if (known) return known;
 
       const blob = await previewTemplate(templateId, rows[index].values, "png");
-      // The rows changed while this was rendering: the cache belongs to the new ones.
-      if (cancelled && cache !== previews.current) return null;
+      // A previous check may finish after the user has edited the rows.
+      if (cancelled) return null;
+      const cached = cache.get(index);
+      if (cached) return cached;
       const url = URL.createObjectURL(blob);
       cache.set(index, url);
       return url;
@@ -462,7 +465,8 @@ function BulkWizard({ templateId }: { templateId: number }) {
 
     load(current)
       .then((url) => {
-        if (!cancelled) setPreviewUrl(url);
+        if (cancelled) return;
+        setPreviewUrl(url);
         return Promise.all([load(current + 1), load(current - 1)]);
       })
       .catch(() => {

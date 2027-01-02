@@ -561,7 +561,7 @@
       "single": "Una sola etiqueta",
       "singleHint": "Escribe los valores de una etiqueta",
       "bulk": "Impresión en serie",
-      "bulkHint": "Escribe, pega o importa varias etiquetas",
+      "bulkHint": "Una etiqueta por fila",
       "bulkNeedsFields": "La impresión en serie necesita una plantilla con campos."
     }
   },

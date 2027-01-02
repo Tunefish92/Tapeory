@@ -76,8 +76,8 @@ upload, and print job stays with you.
 **Printing**
 - Print form with values for each field, quantity, printer choice, print quality, cutting
   (auto cut, half cut, cut at end, chain printing, cut marks), and a preview that updates as you type
-- **Bulk printing:** one label per row of an Excel, CSV or text file, checked and previewed
-  before it prints (see [Bulk printing](#bulk-printing))
+- **Bulk printing:** type or paste rows in the web app, or import data from a file or API.
+  Check and preview each label before printing (see [Bulk printing](#bulk-printing))
 - Server-side rendering to PNG (300 DPI) and PDF with SkiaSharp
 - Background print queue, with a job history and per-label previews
 - Printing on Brother P-touch (PT, 180 and 360 dpi) and QL printers (300 dpi) in Brother's raster
@@ -337,6 +337,14 @@ a small label centred on the tape; its size can be set in the printer's settings
 
 The print page of a template has a switch at the top: **Single label** or **Bulk print**. Bulk
 print prints one label for each row of your data, in the web app and the desktop app:
+
+For a few labels in the **web app**, open **Manual entry**. Type one label per row or paste
+up to 100 rows from a spreadsheet without headers. Press Enter to move down a column. Blank
+rows are skipped. On a used row, empty fields use the template defaults shown in the grid.
+Enter or paste the number of copies separately in the last column. **Check the labels** goes
+straight to the preview. **Back** lets you edit the rows. The draft lasts until you leave the page.
+
+For files and API data in either app:
 
 1. **Data:** an Excel file (`.xlsx`), a CSV, text or JSON file, up to 100 MB and 5,000 rows. Choose
    it, or drop it onto the page or the window. The **API** tab takes a **web address** instead,

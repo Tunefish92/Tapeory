@@ -561,7 +561,7 @@
       "single": "Une seule étiquette",
       "singleHint": "Saisir les valeurs d'une étiquette",
       "bulk": "Impression en série",
-      "bulkHint": "Saisir, coller ou importer plusieurs étiquettes",
+      "bulkHint": "Une étiquette par ligne",
       "bulkNeedsFields": "L'impression en série nécessite un modèle avec des champs."
     }
   },

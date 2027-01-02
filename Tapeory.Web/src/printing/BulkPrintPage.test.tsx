@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { BulkPrintPage } from "./BulkPrintPage";
@@ -33,7 +33,7 @@ const templateDetail = {
     editorJson: "{}",
     fields: [
       { name: "name", label: "Name", defaultValue: null, required: true },
-      { name: "sku", label: "Article", defaultValue: null, required: true },
+      { name: "sku", label: "Article", defaultValue: null as string | null, required: true },
     ],
   },
 };
@@ -54,13 +54,13 @@ function parsed(overrides: Partial<PrintData>): PrintData {
 }
 
 /** Answers check-rows: a row whose name is "bad" has an error, "long" a warning. */
-function stubFetch() {
+function stubFetch(template = templateDetail) {
   vi.stubGlobal(
     "fetch",
     vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
 
-      if (url.endsWith("/api/templates/5")) return { ok: true, json: async () => templateDetail } as Response;
+      if (url.endsWith("/api/templates/5")) return { ok: true, json: async () => template } as Response;
       if (url.endsWith("/api/templates/5/bulk-print-profiles")) {
         if (init?.method === "PUT") {
           const body = JSON.parse(String(init.body)) as { name: string; settings: BulkPrintProfileSettings; replace: boolean };
@@ -569,5 +569,53 @@ describe("BulkPrintPage", () => {
     fireEvent.click(screen.getByRole("tab", { name: "File" }));
     fireEvent.click(screen.getByRole("tab", { name: "Manual entry" }));
     expect(screen.getByLabelText("Row 4 · Name")).toHaveValue("D");
+  });
+
+  it("uses a template default only on started rows and rejects non-decimal copy counts", async () => {
+    stubFetch({
+      ...templateDetail,
+      currentVersion: {
+        ...templateDetail.currentVersion,
+        fields: [templateDetail.currentVersion.fields[0], { ...templateDetail.currentVersion.fields[1], defaultValue: "A1" }],
+      },
+    });
+    renderPage();
+    fireEvent.change(await screen.findByLabelText("Row 1 · Name"), { target: { value: "Box" } });
+    expect(screen.getByLabelText("Row 1 · Article")).toHaveAttribute("placeholder", "A1");
+    const copies = screen.getByLabelText("Row 1 · Copies");
+    const check = screen.getByRole("button", { name: "Check the labels" });
+    for (const value of ["1e2", "0xF", "1000", "-1", "1.2"]) {
+      fireEvent.change(copies, { target: { value } });
+      expect(check).toBeDisabled();
+    }
+    fireEvent.change(copies, { target: { value: "2" } });
+    fireEvent.click(check);
+    await screen.findByText(/2 labels will be printed/);
+    expect(screen.getByText("A1")).toBeInTheDocument();
+  });
+
+  it("does not cache late previews from an earlier edit", async () => {
+    const original = fetch;
+    let finish!: (blob: Blob) => void;
+    const pending = new Promise<Blob>((resolve) => { finish = resolve; });
+    const old = new Blob(["old"]);
+    const createUrl = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:current");
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input).endsWith("/preview") && String(init?.body).includes("old")) {
+        return { ok: true, blob: () => pending } as Response;
+      }
+      return original(input, init);
+    }));
+    renderPage();
+    fireEvent.paste(await screen.findByLabelText("Row 1 · Name"), {
+      clipboardData: { getData: () => "old\tA1" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Check the labels" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Back" }));
+    fireEvent.change(screen.getByLabelText("Row 1 · Name"), { target: { value: "new" } });
+    fireEvent.click(screen.getByRole("button", { name: "Check the labels" }));
+    await screen.findByAltText("Label 1 of 1");
+    await act(async () => { finish(old); });
+    expect(createUrl.mock.calls.some(([blob]) => blob === old)).toBe(false);
   });
 });

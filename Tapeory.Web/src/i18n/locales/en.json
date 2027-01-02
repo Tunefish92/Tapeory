@@ -547,7 +547,7 @@
       "single": "Single label",
       "singleHint": "Type the values for one label",
       "bulk": "Bulk print",
-      "bulkHint": "Type, paste or import multiple labels",
+      "bulkHint": "One label per row",
       "bulkNeedsFields": "Bulk printing needs a template with fields."
     }
   },
