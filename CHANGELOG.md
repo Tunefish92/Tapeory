@@ -8,6 +8,9 @@ versions may include breaking changes.
 
 ## [Unreleased]
 
+### Added
+- Web app: type or paste rows directly into Bulk print, with a separate copy count per row.
+
 ## [0.7.2] - 2026-12-28
 
 ### Changed

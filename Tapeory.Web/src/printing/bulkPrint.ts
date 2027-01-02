@@ -41,6 +41,12 @@ export function missingFields(fields: FieldInfo[], mapping: ColumnMapping): Fiel
 
 const MAX_QUANTITY = 999;
 
+export function parseQuantity(value?: string) {
+  const quantity = value?.trim() ? Number(value) : 1;
+  const quantityError = !Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY;
+  return { quantity: quantityError ? 1 : quantity, quantityError };
+}
+
 /** The most copies of each label that can be set for a whole bulk print. */
 export const MAX_COPIES = 99;
 
@@ -65,11 +71,10 @@ export function buildRows(
       if (column != null) values[field.name] = cells[column] ?? "";
     }
 
-    const quantityText = quantityColumn === null ? "" : (cells[quantityColumn] ?? "").trim();
-    const quantity = quantityText === "" ? 1 : Number(quantityText);
-    const quantityError = !Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY;
-
-    return { fileRow: index + (hasHeader ? 2 : 1), values, quantity: quantityError ? 1 : quantity, quantityError };
+    return {
+      fileRow: index + (hasHeader ? 2 : 1), values,
+      ...parseQuantity(quantityColumn === null ? undefined : cells[quantityColumn]),
+    };
   });
 }
 

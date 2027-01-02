@@ -529,7 +529,14 @@
         "headerName": "Header-Name, z. B. Authorization",
         "headerValue": "Header-Wert"
       },
+      "manual": {
+        "hint": "Pro Zeile ein Etikett eingeben oder Zellen ohne Kopfzeile einfügen. Leere Zeilen werden übersprungen. Kopien separat in die letzte Spalte eintragen.",
+        "add": "Zeile hinzufügen",
+        "pasteError": "Bis zu {{count}} Zeilen in die Etikettenfelder einfügen. Kopien separat einfügen.",
+        "note": "Die Etiketten werden zusammen in der angezeigten Reihenfolge gedruckt."
+      },
       "tabs": {
+        "manual": "Manuell",
         "label": "Importieren aus",
         "file": "Datei",
         "api": "API"
@@ -540,7 +547,7 @@
       "single": "Einzelnes Etikett",
       "singleHint": "Werte für ein Etikett eingeben",
       "bulk": "Seriendruck",
-      "bulkHint": "Ein Etikett je Zeile einer Datei oder API",
+      "bulkHint": "Ein Etikett pro Zeile",
       "bulkNeedsFields": "Der Seriendruck braucht eine Vorlage mit Feldern."
     }
   },

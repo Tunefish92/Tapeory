@@ -543,7 +543,14 @@
         "headerName": "Nome dell'intestazione, es. Authorization",
         "headerValue": "Valore dell'intestazione"
       },
+      "manual": {
+        "hint": "Inserisci un’etichetta per riga o incolla celle senza intestazioni. Le righe vuote vengono ignorate. Indica le copie separatamente nell’ultima colonna.",
+        "add": "Aggiungi riga",
+        "pasteError": "Incolla fino a {{count}} righe nei campi dell’etichetta. Incolla le copie separatamente.",
+        "note": "Le etichette vengono stampate insieme nell’ordine indicato."
+      },
       "tabs": {
+        "manual": "Inserimento manuale",
         "label": "Importa da",
         "file": "File",
         "api": "API"
@@ -554,7 +561,7 @@
       "single": "Etichetta singola",
       "singleHint": "Inserisci i valori di un'etichetta",
       "bulk": "Stampa in serie",
-      "bulkHint": "Un'etichetta per riga di un file o di un'API",
+      "bulkHint": "Un’etichetta per riga",
       "bulkNeedsFields": "La stampa in serie richiede un modello con campi."
     }
   },

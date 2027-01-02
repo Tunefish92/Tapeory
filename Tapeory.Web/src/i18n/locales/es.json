@@ -543,7 +543,14 @@
         "headerName": "Nombre de la cabecera, p. ej. Authorization",
         "headerValue": "Valor de la cabecera"
       },
+      "manual": {
+        "hint": "Escribe una etiqueta por fila o pega celdas sin encabezados. Se omiten las filas vacías. Indica las copias por separado en la última columna.",
+        "add": "Añadir fila",
+        "pasteError": "Pega hasta {{count}} filas dentro de los campos de la etiqueta. Pega las copias por separado.",
+        "note": "Las etiquetas se imprimen juntas en el orden indicado."
+      },
       "tabs": {
+        "manual": "Entrada manual",
         "label": "Importar desde",
         "file": "Archivo",
         "api": "API"
@@ -554,7 +561,7 @@
       "single": "Una sola etiqueta",
       "singleHint": "Escribe los valores de una etiqueta",
       "bulk": "Impresión en serie",
-      "bulkHint": "Una etiqueta por fila de un archivo o una API",
+      "bulkHint": "Una etiqueta por fila",
       "bulkNeedsFields": "La impresión en serie necesita una plantilla con campos."
     }
   },

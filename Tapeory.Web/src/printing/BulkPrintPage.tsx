@@ -38,6 +38,7 @@ import {
   type BulkRow,
   type ColumnMapping,
 } from "./bulkPrint";
+import { ManualLabels } from "./ManualLabels";
 import "./printing.css";
 import "./bulkPrint.css";
 
@@ -62,7 +63,7 @@ const PAGE_SIZE = 100;
 const SAMPLE_ROWS = 5;
 
 /** The ways to import data, one tab each; more can be added here. */
-const IMPORT_TABS = ["file", "api"] as const;
+const IMPORT_TABS = ["manual", "file", "api"] as const;
 type ImportTab = (typeof IMPORT_TABS)[number];
 
 /** Where the data comes from: a file the user chose, or a web address the server asks. */
@@ -74,9 +75,12 @@ type Busy =
   | { kind: "checking"; done: number; total: number };
 
 export function BulkPrintPage() {
+  const { id } = useParams<{ id: string }>();
+  return <BulkWizard key={id} templateId={Number(id)} />;
+}
+
+function BulkWizard({ templateId }: { templateId: number }) {
   const { t } = useTranslation();
-  const params = useParams<{ id: string }>();
-  const templateId = Number(params.id);
   const navigate = useNavigate();
 
   const [template, setTemplate] = useState<TemplateDetailResponse | null>(null);
@@ -88,7 +92,10 @@ export function BulkPrintPage() {
 
   const [source, setSource] = useState<DataSource | null>(null);
   // Which way of importing the first step shows.
-  const [importTab, setImportTab] = useState<ImportTab>("file");
+  const [importTab, setImportTab] = useState<ImportTab>("manual");
+  const [draft, setDraft] = useState<string[][]>([[], [], []]);
+  const manual = importTab === "manual";
+  const steps = manual ? STEPS.filter((name) => name !== "match") : STEPS;
   // The web address form on the first step.
   const [dataUrl, setDataUrl] = useState<DataUrl>({ url: "", headerName: "", headerValue: "" });
   const [data, setData] = useState<PrintData | null>(null);
@@ -369,8 +376,15 @@ export function BulkPrintPage() {
     const labels = buildRows(source, withHeader, fields, columns, quantity);
     saveMapping(templateId, source, withHeader, columns, quantity);
 
+    await checkLabels(labels, "match");
+  }
+
+  async function checkLabels(labels: BulkRow[], backTo: "match" | "file") {
     const abort = new AbortController();
     checkAbort.current = abort;
+    setPreviewUrl(null);
+    setTicked([]);
+    setPage(0);
     setError(null);
     setRows(labels);
     setChecked([]);
@@ -406,7 +420,7 @@ export function BulkPrintPage() {
     } catch (err) {
       setBusy(null);
       if (abort.signal.aborted) {
-        setStep("match");
+        setStep(backTo);
       } else {
         setError(err instanceof Error ? err.message : t("printing.bulk.check.errorFallback"));
       }
@@ -433,13 +447,15 @@ export function BulkPrintPage() {
     const cache = previews.current;
 
     async function load(index: number): Promise<string | null> {
-      if (index < 0 || index >= rows.length) return null;
+      if (cancelled || index < 0 || index >= rows.length) return null;
       const known = cache.get(index);
       if (known) return known;
 
       const blob = await previewTemplate(templateId, rows[index].values, "png");
-      // The rows changed while this was rendering: the cache belongs to the new ones.
-      if (cancelled && cache !== previews.current) return null;
+      // A previous check may finish after the user has edited the rows.
+      if (cancelled) return null;
+      const cached = cache.get(index);
+      if (cached) return cached;
       const url = URL.createObjectURL(blob);
       cache.set(index, url);
       return url;
@@ -449,7 +465,8 @@ export function BulkPrintPage() {
 
     load(current)
       .then((url) => {
-        if (!cancelled) setPreviewUrl(url);
+        if (cancelled) return;
+        setPreviewUrl(url);
         return Promise.all([load(current + 1), load(current - 1)]);
       })
       .catch(() => {
@@ -528,7 +545,7 @@ export function BulkPrintPage() {
   const tabProfiles = profiles.filter((profile) => (profile.settings.url ? "api" : "file") === importTab);
   const shownPage = Math.min(page, Math.max(0, Math.ceil(listed.length / PAGE_SIZE) - 1));
 
-  const saveProfileBlock = data && source && (
+  const saveProfileBlock = !manual && data && source && (
     <div className="bulk-save-profile">
       <label className="properties-field">
         {t("printing.bulk.profiles.saveHeading")}
@@ -564,11 +581,11 @@ export function BulkPrintPage() {
       <PrintModeSwitch templateId={templateId} mode="bulk" bulkAvailable />
 
       <ol className="bulk-steps" aria-label={t("printing.bulk.stepsLabel")}>
-        {STEPS.map((name, index) => (
+        {steps.map((name, index) => (
           <li
             key={name}
             className={`bulk-steps__step${name === step ? " bulk-steps__step--current" : ""}${
-              STEPS.indexOf(step) > index ? " bulk-steps__step--done" : ""
+              steps.indexOf(step) > index ? " bulk-steps__step--done" : ""
             }`}
             aria-current={name === step ? "step" : undefined}
           >
@@ -585,12 +602,12 @@ export function BulkPrintPage() {
       )}
 
       {step === "file" && (
-        <div className="bulk-start">
+        <div className={manual ? "bulk-start bulk-start--manual" : "bulk-start"}>
           <div className="card bulk-card">
             <h3>{t("printing.bulk.file.heading")}</h3>
-            <p className="bulk-card__intro">
+            {!manual && <p className="bulk-card__intro">
               {t("printing.bulk.file.intro", { fields: fields.map((field) => field.label ?? field.name).join(", ") })}
-            </p>
+            </p>}
 
             {busy ? (
               <ProgressBar
@@ -613,7 +630,7 @@ export function BulkPrintPage() {
                       aria-selected={importTab === tab}
                       aria-controls="bulk-tab-panel"
                       className={`bulk-tabs__tab${importTab === tab ? " bulk-tabs__tab--selected" : ""}`}
-                      onClick={() => setImportTab(tab)}
+                      onClick={() => { setError(null); setImportTab(tab); }}
                     >
                       {t(`printing.bulk.tabs.${tab}`)}
                     </button>
@@ -621,6 +638,19 @@ export function BulkPrintPage() {
                 </div>
 
                 <div id="bulk-tab-panel" role="tabpanel" aria-labelledby={`bulk-tab-${importTab}`} className="bulk-tab-panel">
+                  {manual && (
+                    <ManualLabels fields={fields} draft={draft} onChange={setDraft}
+                      onCheck={(labels) => {
+                        setData(null);
+                        setSource(null);
+                        setQuantityColumn(null);
+                        setActiveProfile(null);
+                        setPendingProfile(null);
+                        setCopies(1);
+                        void checkLabels(labels, "file");
+                      }}
+                    />
+                  )}
                   {importTab === "file" && (
                     <>
                       {pendingProfile && (
@@ -706,7 +736,7 @@ export function BulkPrintPage() {
             )}
           </div>
 
-          <div className="card bulk-card bulk-profiles">
+          {!manual && <div className="card bulk-card bulk-profiles">
             <h3>{t("printing.bulk.profiles.headingFor", { tab: t(`printing.bulk.tabs.${importTab}`) })}</h3>
             <p className="bulk-card__intro">{t("printing.bulk.profiles.intro")}</p>
             {tabProfiles.length === 0 ? (
@@ -737,7 +767,7 @@ export function BulkPrintPage() {
                 ))}
               </ul>
             )}
-          </div>
+          </div>}
         </div>
       )}
 
@@ -934,6 +964,11 @@ export function BulkPrintPage() {
             </div>
           )}
 
+          {error && !checking && (
+            <button type="button" className="btn" onClick={() => { setError(null); setStep(data ? "match" : "file"); }}>
+              {t("common.back")}
+            </button>
+          )}
           {rows.length > 0 && (
             <div className="bulk-check">
               <div className="bulk-viewer">
@@ -1003,7 +1038,7 @@ export function BulkPrintPage() {
                             <td>
                               <input
                                 type="checkbox"
-                                aria-label={t("printing.bulk.check.printRow", { row: index + 1 })}
+                                aria-label={t("printing.bulk.check.printRow", { row: manual ? row.fileRow : index + 1 })}
                                 checked={ticked[index] ?? false}
                                 disabled={!result || result.errors.length > 0 || checking}
                                 onClick={(event) => event.stopPropagation()}
@@ -1012,7 +1047,7 @@ export function BulkPrintPage() {
                                 }
                               />
                             </td>
-                            <td>{index + 1}</td>
+                            <td>{manual ? row.fileRow : index + 1}</td>
                             <td className="bulk-rows__check">
                               {!result ? "…" : problems.length === 0 ? t("printing.bulk.check.ok") : problems.join(" ")}
                             </td>
@@ -1047,7 +1082,7 @@ export function BulkPrintPage() {
               <label className="properties-field bulk-copies">
                 {t("printing.bulk.check.copies")}
                 <NumberInput integer min={1} max={MAX_COPIES} value={copies} onChange={setCopies} />
-                {quantityColumn !== null && <span className="print-form__hint">{t("printing.bulk.check.copiesHint")}</span>}
+                {(manual || quantityColumn !== null) && <span className="print-form__hint">{t("printing.bulk.check.copiesHint")}</span>}
               </label>
               {saveProfileBlock}
               <div className="print-form__actions">
@@ -1066,7 +1101,7 @@ export function BulkPrintPage() {
       {step === "print" && (
         <div className="card bulk-card print-form__fields bulk-print__options">
           <h3>{t("printing.bulk.print.heading", { count: labelCount })}</h3>
-          <p className="bulk-card__intro">{t("printing.bulk.print.note")}</p>
+          <p className="bulk-card__intro">{t(manual ? "printing.bulk.manual.note" : "printing.bulk.print.note")}</p>
 
           <PrintOptionsFields options={options} />
 

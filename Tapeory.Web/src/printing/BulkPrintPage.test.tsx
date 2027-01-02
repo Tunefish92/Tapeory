@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { BulkPrintPage } from "./BulkPrintPage";
@@ -33,7 +33,7 @@ const templateDetail = {
     editorJson: "{}",
     fields: [
       { name: "name", label: "Name", defaultValue: null, required: true },
-      { name: "sku", label: "Article", defaultValue: null, required: true },
+      { name: "sku", label: "Article", defaultValue: null as string | null, required: true },
     ],
   },
 };
@@ -54,13 +54,13 @@ function parsed(overrides: Partial<PrintData>): PrintData {
 }
 
 /** Answers check-rows: a row whose name is "bad" has an error, "long" a warning. */
-function stubFetch() {
+function stubFetch(template = templateDetail) {
   vi.stubGlobal(
     "fetch",
     vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
 
-      if (url.endsWith("/api/templates/5")) return { ok: true, json: async () => templateDetail } as Response;
+      if (url.endsWith("/api/templates/5")) return { ok: true, json: async () => template } as Response;
       if (url.endsWith("/api/templates/5/bulk-print-profiles")) {
         if (init?.method === "PUT") {
           const body = JSON.parse(String(init.body)) as { name: string; settings: BulkPrintProfileSettings; replace: boolean };
@@ -119,6 +119,7 @@ function renderPage() {
 
 async function chooseFile(name = "stock.csv") {
   await screen.findByText("Bulk print: Shelf label");
+  fireEvent.click(await screen.findByRole("tab", { name: "File" }));
   fireEvent.change(screen.getByTestId("bulk-file-input"), { target: { files: [new File(["x"], name)] } });
 }
 
@@ -278,6 +279,7 @@ describe("BulkPrintPage", () => {
   it("refuses a file over the size limit before sending it", async () => {
     renderPage();
     await screen.findByText("Bulk print: Shelf label");
+    fireEvent.click(await screen.findByRole("tab", { name: "File" }));
     const huge = new File(["x"], "huge.csv");
     Object.defineProperty(huge, "size", { value: 100 * 1024 * 1024 + 1 });
 
@@ -349,6 +351,7 @@ describe("BulkPrintPage", () => {
     parsePrintData.mockClear();
     renderPage();
     await screen.findByText("Bulk print: Shelf label");
+    fireEvent.click(await screen.findByRole("tab", { name: "File" }));
     fireEvent.click(await screen.findByRole("button", { name: /^Weekly stock/ }));
 
     expect(await screen.findByText(/Choose the file for the profile “Weekly stock” \(stock.txt\)/)).toBeInTheDocument();
@@ -375,6 +378,7 @@ describe("BulkPrintPage", () => {
     vi.spyOn(window, "confirm").mockReturnValue(true);
 
     renderPage();
+    fireEvent.click(await screen.findByRole("tab", { name: "File" }));
     expect(await screen.findByText("/home/ada/old.csv")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Delete the profile “Old list”" }));
 
@@ -415,6 +419,7 @@ describe("BulkPrintPage", () => {
     const { container } = renderPage();
     await screen.findByText("Bulk print: Shelf label");
     const page = container.querySelector("section")!;
+    fireEvent.click(await screen.findByRole("tab", { name: "File" }));
     const dropped = new File(["x"], "dropped.csv");
     const dataTransfer = { types: ["Files"], files: [dropped], items: [{ kind: "file", getAsFile: () => dropped }], dropEffect: "none" };
 
@@ -457,7 +462,7 @@ describe("BulkPrintPage", () => {
   it("gets the data from a web address, and a profile for it loads with one click", async () => {
     const first = renderPage();
     await screen.findByText("Bulk print: Shelf label");
-    // The first step has one tab per way of importing; the file tab comes first.
+    fireEvent.click(await screen.findByRole("tab", { name: "File" }));
     expect(screen.getByRole("tab", { name: "File" })).toHaveAttribute("aria-selected", "true");
     expect(screen.queryByLabelText("Web address")).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Saved profiles: File" })).toBeInTheDocument();
@@ -513,5 +518,104 @@ describe("BulkPrintPage", () => {
     expect(screen.getByLabelText("The first row is a header (don't print it)")).toBeChecked();
     expect(screen.queryByText("Separator")).not.toBeInTheDocument();
     expect(screen.getAllByRole("option", { name: "title (column A)" }).length).toBeGreaterThan(0);
+  });
+
+  it("prints typed and pasted rows in order, keeps edits on Back and skips empty rows", async () => {
+    renderPage();
+    const first = await screen.findByLabelText("Row 1 · Name");
+    const check = () => screen.getByRole("button", { name: "Check the labels" });
+    expect(check()).toBeDisabled();
+    fireEvent.paste(first, { clipboardData: { getData: () => "咖啡\tA1\r\n牛奶\tB2\r\n" } });
+    fireEvent.change(screen.getByLabelText("Row 2 · Copies"), { target: { value: "2" } });
+    fireEvent.click(check());
+    await screen.findByText(/3 labels will be printed/);
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(screen.getByLabelText("Row 2 · Name")).toHaveValue("牛奶");
+    fireEvent.change(screen.getByLabelText("Row 2 · Name"), { target: { value: "茶" } });
+    fireEvent.click(check());
+    fireEvent.click(await screen.findByRole("button", { name: "Continue to printing" }));
+    fireEvent.click(screen.getByRole("button", { name: "Print 3 labels" }));
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith("/print-jobs/77"));
+    expect(printJobBody().items).toEqual([
+      { fieldValues: { name: "咖啡", sku: "A1" }, quantity: 1 },
+      { fieldValues: { name: "茶", sku: "B2" }, quantity: 2 },
+    ]);
+    expect(parsePrintData).not.toHaveBeenCalled();
+  });
+
+  it("adds, duplicates and removes rows and rejects accidental quantities", async () => {
+    renderPage();
+    const first = await screen.findByLabelText("Row 1 · Name");
+    fireEvent.paste(first, { clipboardData: { getData: () => "Box\tA1\t900" } });
+    expect(screen.getByRole("alert")).toBeInTheDocument();
+    expect(first).toHaveValue("");
+    fireEvent.change(first, { target: { value: "Box" } });
+    expect(screen.getByRole("button", { name: "Check the labels" })).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("Row 1 · Article"), { target: { value: "A1" } });
+    fireEvent.click(screen.getByLabelText("Duplicate · Row 1"));
+    expect(screen.getByLabelText("Row 2 · Name")).toHaveValue("Box");
+    fireEvent.click(screen.getByLabelText("Delete · Row 1"));
+    fireEvent.click(screen.getByRole("button", { name: /Add row/ }));
+    expect(screen.getByLabelText("Row 4 · Name")).toHaveValue("");
+    fireEvent.change(screen.getByLabelText("Row 1 · Copies"), { target: { value: "0" } });
+    expect(screen.getByRole("button", { name: "Check the labels" })).toBeDisabled();
+  });
+
+  it("keeps manual rows across tab switches and expands a pasted column", async () => {
+    renderPage();
+    fireEvent.paste(await screen.findByLabelText("Row 1 · Name"), {
+      clipboardData: { getData: () => "A\nB\nC\nD" },
+    });
+    fireEvent.click(screen.getByRole("tab", { name: "File" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Manual entry" }));
+    expect(screen.getByLabelText("Row 4 · Name")).toHaveValue("D");
+  });
+
+  it("uses a template default only on started rows and rejects non-decimal copy counts", async () => {
+    stubFetch({
+      ...templateDetail,
+      currentVersion: {
+        ...templateDetail.currentVersion,
+        fields: [templateDetail.currentVersion.fields[0], { ...templateDetail.currentVersion.fields[1], defaultValue: "A1" }],
+      },
+    });
+    renderPage();
+    fireEvent.change(await screen.findByLabelText("Row 1 · Name"), { target: { value: "Box" } });
+    expect(screen.getByLabelText("Row 1 · Article")).toHaveAttribute("placeholder", "A1");
+    const copies = screen.getByLabelText("Row 1 · Copies");
+    const check = screen.getByRole("button", { name: "Check the labels" });
+    for (const value of ["1e2", "0xF", "1000", "-1", "1.2"]) {
+      fireEvent.change(copies, { target: { value } });
+      expect(check).toBeDisabled();
+    }
+    fireEvent.change(copies, { target: { value: "2" } });
+    fireEvent.click(check);
+    await screen.findByText(/2 labels will be printed/);
+    expect(screen.getByText("A1")).toBeInTheDocument();
+  });
+
+  it("does not cache late previews from an earlier edit", async () => {
+    const original = fetch;
+    let finish!: (blob: Blob) => void;
+    const pending = new Promise<Blob>((resolve) => { finish = resolve; });
+    const old = new Blob(["old"]);
+    const createUrl = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:current");
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input).endsWith("/preview") && String(init?.body).includes("old")) {
+        return { ok: true, blob: () => pending } as Response;
+      }
+      return original(input, init);
+    }));
+    renderPage();
+    fireEvent.paste(await screen.findByLabelText("Row 1 · Name"), {
+      clipboardData: { getData: () => "old\tA1" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Check the labels" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Back" }));
+    fireEvent.change(screen.getByLabelText("Row 1 · Name"), { target: { value: "new" } });
+    fireEvent.click(screen.getByRole("button", { name: "Check the labels" }));
+    await screen.findByAltText("Label 1 of 1");
+    await act(async () => { finish(old); });
+    expect(createUrl.mock.calls.some(([blob]) => blob === old)).toBe(false);
   });
 });

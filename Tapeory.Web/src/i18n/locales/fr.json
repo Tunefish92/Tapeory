@@ -543,7 +543,14 @@
         "headerName": "Nom de l'en-tête, p. ex. Authorization",
         "headerValue": "Valeur de l'en-tête"
       },
+      "manual": {
+        "hint": "Saisissez une étiquette par ligne ou collez des cellules sans en-tête. Les lignes vides sont ignorées. Indiquez les copies séparément dans la dernière colonne.",
+        "add": "Ajouter une ligne",
+        "pasteError": "Collez jusqu’à {{count}} lignes dans les champs de l’étiquette. Collez les copies séparément.",
+        "note": "Les étiquettes sont imprimées ensemble dans l’ordre indiqué."
+      },
       "tabs": {
+        "manual": "Saisie manuelle",
         "label": "Importer depuis",
         "file": "Fichier",
         "api": "API"
@@ -554,7 +561,7 @@
       "single": "Une seule étiquette",
       "singleHint": "Saisir les valeurs d'une étiquette",
       "bulk": "Impression en série",
-      "bulkHint": "Une étiquette par ligne d'un fichier ou d'une API",
+      "bulkHint": "Une étiquette par ligne",
       "bulkNeedsFields": "L'impression en série nécessite un modèle avec des champs."
     }
   },
