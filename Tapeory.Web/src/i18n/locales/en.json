@@ -529,7 +529,14 @@
         "headerName": "Header name, e.g. Authorization",
         "headerValue": "Header value"
       },
+      "manual": {
+        "hint": "Enter one label per row or paste cells from a spreadsheet without headers. Empty rows are skipped. Put copies in the last column separately.",
+        "add": "Add row",
+        "pasteError": "Paste up to {{count}} rows within the label fields. Paste copies separately.",
+        "note": "Labels print together in the order shown."
+      },
       "tabs": {
+        "manual": "Manual entry",
         "label": "Import from",
         "file": "File",
         "api": "API"
@@ -540,7 +547,7 @@
       "single": "Single label",
       "singleHint": "Type the values for one label",
       "bulk": "Bulk print",
-      "bulkHint": "One label per row of a file or an API",
+      "bulkHint": "Type, paste or import multiple labels",
       "bulkNeedsFields": "Bulk printing needs a template with fields."
     }
   },
